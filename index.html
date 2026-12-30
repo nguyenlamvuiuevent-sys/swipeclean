@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SwipeClean" />
-  <meta name="theme-color" content="#38BDF8" />
+  <meta name="theme-color" content="#14331C" />
   <title>SwipeClean</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -30,14 +30,12 @@
       --glass-surface: rgba(255, 255, 255, 0.44);
       --glass-surface-hi: rgba(255, 255, 255, 0.62);
       --glass-shadow:
-        0 10px 28px rgba(12, 58, 102, 0.13),
-        0 2px 6px rgba(12, 58, 102, 0.06),
-        inset 0 1px 0 var(--rim),
-        inset 0 -1px 0 var(--rim-soft),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.42);
+        0 8px 24px rgba(0, 0, 0, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.56),
+        inset 0 -0.5px 0 rgba(255, 255, 255, 0.18);
       --card-shadow:
-        0 22px 48px rgba(12, 58, 102, 0.18),
-        0 4px 14px rgba(12, 58, 102, 0.08);
+        0 24px 52px rgba(0, 0, 0, 0.30),
+        0 4px 16px rgba(0, 0, 0, 0.14);
     }
 
     * {
@@ -55,11 +53,14 @@
       overflow: hidden;
       overscroll-behavior: none;
       font-family: "Plus Jakarta Sans", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(120% 55% at 15% 0%, rgba(125, 211, 252, 0.78) 0%, rgba(186, 230, 253, 0) 62%),
-        radial-gradient(95% 50% at 88% 12%, rgba(255, 255, 255, 0.92) 0%, rgba(224, 242, 254, 0) 64%),
-        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 46%, var(--bg-bot) 100%);
+      color: #FFFFFF;
+      background-color: #14331C;
+      background-image:
+        linear-gradient(180deg, rgba(6, 22, 16, 0.30) 0%, rgba(6, 22, 16, 0.04) 24%, rgba(6, 22, 16, 0.04) 74%, rgba(6, 22, 16, 0.36) 100%),
+        url('/assets/bg-canopy.jpg');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
       user-select: none;
       -webkit-user-select: none;
     }
@@ -87,24 +88,24 @@
       overflow-x: clip;
     }
 
-    /* ---- Frosted Refraction Glass Primitive ---- */
+    /* ---- Near-Invisible Ultra-Translucent Glass Primitive ---- */
     .glass {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(236, 248, 255, 0.36) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.10);
+      border: 0.75px solid rgba(255, 255, 255, 0.44);
       box-shadow: var(--glass-shadow);
-      backdrop-filter: blur(22px) saturate(165%);
-      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      backdrop-filter: blur(14px) saturate(145%);
+      -webkit-backdrop-filter: blur(14px) saturate(145%);
     }
 
     .glass::before {
       content: "";
       position: absolute;
-      inset: 1px 1px auto 1px;
-      height: 46%;
+      inset: 0 0 auto 0;
+      height: 44%;
       border-radius: inherit;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 100%);
       pointer-events: none;
     }
 
@@ -137,6 +138,8 @@
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1;
+      color: #FFFFFF;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.42);
     }
 
     .top-actions {
@@ -154,7 +157,8 @@
       min-height: 40px;
       padding: 0 13px;
       border-radius: 9999px;
-      color: var(--ink);
+      color: #FFFFFF;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
       font-family: inherit;
       font-size: 12.5px;
       font-weight: 700;
@@ -170,9 +174,9 @@
     }
 
     .pill-btn.is-aqua {
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.56) 0%, rgba(14, 165, 233, 0.42) 100%);
-      color: #062842;
-      border-color: rgba(255, 255, 255, 0.82);
+      background: rgba(56, 189, 248, 0.14);
+      color: #FFFFFF;
+      border-color: rgba(186, 230, 253, 0.56);
     }
 
     .pill-btn.is-icon {
@@ -210,7 +214,8 @@
       min-height: 38px;
       padding: 0 10px;
       border-radius: 9999px;
-      color: var(--ink);
+      color: #FFFFFF;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
       font-family: inherit;
       font-size: 12px;
       font-weight: 700;
@@ -426,9 +431,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.56) 0%, rgba(14, 165, 233, 0.42) 100%);
-      color: #062842;
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: 0.75px solid rgba(255, 255, 255, 0.55);
       box-shadow: var(--glass-shadow);
     }
 
@@ -436,6 +441,8 @@
       font-size: 22px;
       font-weight: 800;
       margin: 0;
+      color: #FFFFFF;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
     }
 
     .done-btns {
@@ -478,15 +485,17 @@
     }
 
     .action-pill.keep {
-      background: linear-gradient(180deg, rgba(52, 211, 153, 0.38) 0%, rgba(16, 185, 129, 0.24) 100%);
-      color: #064E3B;
-      border-color: rgba(255, 255, 255, 0.82);
+      background: rgba(16, 185, 129, 0.14);
+      color: #FFFFFF;
+      border-color: rgba(167, 243, 208, 0.52);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.38);
     }
 
     .action-pill.delete {
-      background: linear-gradient(180deg, rgba(251, 113, 133, 0.38) 0%, rgba(244, 63, 94, 0.24) 100%);
-      color: #881337;
-      border-color: rgba(255, 255, 255, 0.82);
+      background: rgba(244, 63, 94, 0.14);
+      color: #FFFFFF;
+      border-color: rgba(254, 205, 211, 0.52);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.38);
     }
 
     .action-undo {
@@ -494,7 +503,7 @@
       height: 54px;
       flex: 0 0 54px;
       border-radius: 9999px;
-      color: var(--ink);
+      color: #FFFFFF;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -540,7 +549,8 @@
       text-align: center;
       font-size: 16px;
       font-weight: 800;
-      color: var(--ink);
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
 
     /* ---- Modals & Drawers ---- */
@@ -568,6 +578,7 @@
       max-width: 440px;
       max-height: 82dvh;
       border-radius: 28px;
+      color: var(--ink);
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(235, 248, 255, 0.78) 100%);
       border: 1px solid rgba(255, 255, 255, 0.9);
       box-shadow: 0 24px 54px rgba(12, 37, 61, 0.24), inset 0 1px 0 #FFFFFF;
@@ -577,6 +588,19 @@
       flex-direction: column;
       overflow: hidden;
       animation: sheetUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .sheet-card .pill-btn {
+      color: var(--ink);
+      text-shadow: none;
+      background: rgba(255, 255, 255, 0.56);
+      border-color: rgba(12, 37, 61, 0.14);
+    }
+
+    .sheet-card .pill-btn.is-aqua {
+      background: rgba(14, 165, 233, 0.20);
+      color: #062842;
+      border-color: rgba(14, 165, 233, 0.34);
     }
 
     .sheet-head {
