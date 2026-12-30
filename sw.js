@@ -1,9 +1,14 @@
-const CACHE_NAME = 'swipeclean-pwa-v1';
+const CACHE_NAME = 'swipeclean-pwa-v2';
 const CORE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/icon.svg'
+  '/favicon.svg',
+  '/icon.svg',
+  '/apple-touch-icon.png',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/icon-512-maskable.png'
 ];
 
 self.addEventListener('install', event => {
