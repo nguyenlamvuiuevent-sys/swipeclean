@@ -957,9 +957,9 @@
 
         <div class="export-row">
           <button id="btn-copy-list" type="button" class="pill-btn glass is-aqua">Copy</button>
+          <a id="btn-run-shortcut-review" href="shortcuts://run-shortcut?name=SwipeClean%20Delete" class="pill-btn glass" style="text-decoration:none;">Run</a>
           <button id="btn-export-csv" type="button" class="pill-btn glass">CSV</button>
           <button id="btn-export-json" type="button" class="pill-btn glass">JSON</button>
-          <button id="btn-open-shortcuts-from-review" type="button" class="pill-btn glass">Shortcuts</button>
         </div>
 
         <div id="review-list" class="review-list"></div>
@@ -981,15 +981,15 @@
         <div class="step-card">
           <span class="step-num">1</span>
           <div>
-            <h4>Find Photos</h4>
-            <p>Clipboard → Split → Match Name</p>
+            <h4>Album "To Delete"</h4>
+            <p>Share → Add to ToDelete</p>
           </div>
         </div>
         <div class="step-card">
           <span class="step-num">2</span>
           <div>
-            <h4>Delete Photos</h4>
-            <p>Confirm once in iOS</p>
+            <h4>SwipeClean Delete</h4>
+            <p>Find album → Delete Photos</p>
           </div>
         </div>
         <div class="step-card">
@@ -999,9 +999,14 @@
             <p>30-day recovery</p>
           </div>
         </div>
-        <button id="btn-copy-shortcut-list" type="button" class="pill-btn glass is-aqua" style="min-height:46px;font-size:14px;">
-          Copy To Delete (<span id="sc-del-cnt">0</span>)
-        </button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button id="btn-copy-shortcut-list" type="button" class="pill-btn glass" style="min-height:46px;font-size:13.5px;">
+            Copy (<span id="sc-del-cnt">0</span>)
+          </button>
+          <a id="btn-run-shortcut-drawer" href="shortcuts://run-shortcut?name=SwipeClean%20Delete" class="pill-btn glass is-aqua" style="min-height:46px;font-size:13.5px;text-decoration:none;">
+            Run Shortcut
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -1127,8 +1132,10 @@
               </div>
               <h2 class="done-title">Done</h2>
               <div class="done-btns">
-                <button type="button" class="pill-btn glass is-aqua" data-inline-action="add">Add</button>
-                <button type="button" class="pill-btn glass" data-inline-action="review">To Delete (${delCount})</button>
+                <button type="button" class="pill-btn glass is-aqua" data-inline-action="copy">Copy (${delCount})</button>
+                <a href="shortcuts://run-shortcut?name=SwipeClean%20Delete" class="pill-btn glass is-aqua" style="text-decoration:none;">Run Shortcut</a>
+                <button type="button" class="pill-btn glass" data-inline-action="review">To Delete</button>
+                <button type="button" class="pill-btn glass" data-inline-action="add">Add</button>
                 <button type="button" class="pill-btn glass" data-inline-action="demo">Demo</button>
               </div>
             </div>
@@ -1441,6 +1448,7 @@
         if (!btn) return;
         const act = btn.dataset.inlineAction;
         if (act === 'add') $('photo-input').click();
+        else if (act === 'copy') copyDeleteChecklist();
         else if (act === 'review') openReview('delete');
         else if (act === 'demo') resetDemoDeck();
       });
@@ -1474,10 +1482,6 @@
       $('btn-copy-list').addEventListener('click', copyDeleteChecklist);
       $('btn-export-csv').addEventListener('click', exportCsv);
       $('btn-export-json').addEventListener('click', exportJson);
-      $('btn-open-shortcuts-from-review').addEventListener('click', () => {
-        $('review-modal').classList.remove('is-open');
-        $('shortcuts-modal').classList.add('is-open');
-      });
       $('btn-reset-session').addEventListener('click', () => {
         decisions = {};
         historyStack = [];
