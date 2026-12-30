@@ -17,20 +17,27 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --aqua-top: #BCEBFF;
-      --aqua-mid: #E6F7FF;
-      --aqua-bot: #FFFFFF;
-      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(226, 245, 255, 0.72) 100%);
-      --glass-pill: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(225, 245, 255, 0.84) 100%);
-      --glass-aqua: linear-gradient(180deg, #5DD2FF 0%, #0EA5E9 100%);
-      --glass-keep: linear-gradient(180deg, #4ADE80 0%, #10B981 100%);
-      --glass-del: linear-gradient(180deg, #FF7A7A 0%, #F43F5E 100%);
-      --ink: #0F2942;
-      --muted: #52718E;
-      --border-spec: rgba(255, 255, 255, 0.92);
-      --border-soft: rgba(14, 165, 233, 0.22);
-      --shadow-card: 0 20px 44px rgba(14, 96, 158, 0.18), 0 4px 14px rgba(14, 96, 158, 0.08);
-      --shadow-pill: 0 10px 24px rgba(14, 116, 180, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+      --bg-top: #B4E8FF;
+      --bg-mid: #E4F6FF;
+      --bg-bot: #F8FDFF;
+      --ink: #0C253D;
+      --muted: #4D6D8A;
+      --keep: #059669;
+      --del: #E11D48;
+      --aqua: #0284C7;
+      --rim: rgba(255, 255, 255, 0.88);
+      --rim-soft: rgba(255, 255, 255, 0.36);
+      --glass-surface: rgba(255, 255, 255, 0.44);
+      --glass-surface-hi: rgba(255, 255, 255, 0.62);
+      --glass-shadow:
+        0 10px 28px rgba(12, 58, 102, 0.13),
+        0 2px 6px rgba(12, 58, 102, 0.06),
+        inset 0 1px 0 var(--rim),
+        inset 0 -1px 0 var(--rim-soft),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.42);
+      --card-shadow:
+        0 22px 48px rgba(12, 58, 102, 0.18),
+        0 4px 14px rgba(12, 58, 102, 0.08);
     }
 
     * {
@@ -50,19 +57,15 @@
       font-family: "Plus Jakarta Sans", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
       color: var(--ink);
       background:
-        radial-gradient(110% 60% at 50% 0%, #8EE0FF 0%, rgba(188, 235, 255, 0.55) 45%, rgba(255, 255, 255, 0) 78%),
-        linear-gradient(180deg, var(--aqua-top) 0%, var(--aqua-mid) 44%, var(--aqua-bot) 100%);
+        radial-gradient(120% 55% at 15% 0%, rgba(125, 211, 252, 0.78) 0%, rgba(186, 230, 253, 0) 62%),
+        radial-gradient(95% 50% at 88% 12%, rgba(255, 255, 255, 0.92) 0%, rgba(224, 242, 254, 0) 64%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 46%, var(--bg-bot) 100%);
       user-select: none;
       -webkit-user-select: none;
     }
 
-    input, select, textarea {
-      font-size: 16px;
-    }
-
-    img, video, svg {
-      max-width: 100%;
-    }
+    input, select, textarea { font-size: 16px; }
+    img, video, svg { max-width: 100%; }
 
     .app {
       position: relative;
@@ -84,6 +87,27 @@
       overflow-x: clip;
     }
 
+    /* ---- Frosted Refraction Glass Primitive ---- */
+    .glass {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(236, 248, 255, 0.36) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+    }
+
+    .glass::before {
+      content: "";
+      position: absolute;
+      inset: 1px 1px auto 1px;
+      height: 46%;
+      border-radius: inherit;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+
     /* ---- Top Bar ---- */
     .topbar {
       display: flex;
@@ -96,24 +120,23 @@
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       min-width: 0;
     }
 
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      box-shadow: 0 6px 14px rgba(14, 165, 233, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      box-shadow: 0 6px 14px rgba(14, 165, 233, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.85);
       flex-shrink: 0;
     }
 
     .brand-title {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      line-height: 1.1;
-      color: var(--ink);
+      line-height: 1;
     }
 
     .top-actions {
@@ -123,50 +146,50 @@
       flex-shrink: 0;
     }
 
-    /* ---- Glossy Glass Pills ---- */
     .pill-btn {
-      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      min-height: 38px;
+      gap: 5px;
+      min-height: 40px;
       padding: 0 13px;
       border-radius: 9999px;
-      border: 1.5px solid var(--border-spec);
-      background: var(--glass-pill);
       color: var(--ink);
       font-family: inherit;
       font-size: 12.5px;
       font-weight: 700;
-      box-shadow: var(--shadow-pill);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
       cursor: pointer;
       touch-action: manipulation;
       transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
       will-change: transform, opacity;
     }
 
+    .pill-btn > * {
+      position: relative;
+      z-index: 1;
+    }
+
     .pill-btn.is-aqua {
-      background: var(--glass-aqua);
-      color: #FFFFFF;
-      border-color: rgba(255, 255, 255, 0.65);
-      box-shadow: 0 10px 22px rgba(14, 165, 233, 0.32), inset 0 1.5px 0 rgba(255, 255, 255, 0.68);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.56) 0%, rgba(14, 165, 233, 0.42) 100%);
+      color: #062842;
+      border-color: rgba(255, 255, 255, 0.82);
     }
 
     .pill-btn.is-icon {
-      width: 38px;
+      width: 40px;
       padding: 0;
     }
 
     .pill-btn:active {
       transform: scale(0.95);
-      opacity: 0.92;
+      opacity: 0.9;
     }
 
     @media (hover: hover) {
-      .pill-btn:hover {
+      .pill-btn:hover,
+      .stat-pill:hover,
+      .action-pill:hover,
+      .action-undo:hover {
         transform: translateY(-1px);
       }
     }
@@ -175,44 +198,48 @@
     .stats-strip {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
     }
 
     .stat-pill {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      min-height: 36px;
+      min-height: 38px;
       padding: 0 10px;
       border-radius: 9999px;
-      border: 1.5px solid var(--border-spec);
-      background: var(--glass-bg);
-      box-shadow: 0 8px 18px rgba(14, 116, 180, 0.10), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      color: var(--ink);
+      font-family: inherit;
       font-size: 12px;
       font-weight: 700;
-      color: var(--ink);
+      font-variant-numeric: tabular-nums;
       cursor: pointer;
-      transition: transform 140ms ease;
+      touch-action: manipulation;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+      will-change: transform, opacity;
+    }
+
+    .stat-pill > * {
+      position: relative;
+      z-index: 1;
     }
 
     .stat-pill:active {
       transform: scale(0.96);
+      opacity: 0.9;
     }
 
     .stat-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 9999px;
       flex-shrink: 0;
     }
 
     .stat-dot.keep { background: #10B981; }
     .stat-dot.del { background: #F43F5E; }
-    .stat-dot.left { background: #0EA5E9; }
 
     /* ---- Stacked Card Deck Stage ---- */
     .deck-stage {
@@ -223,14 +250,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4px 2px 10px;
+      padding: 4px 2px 8px;
     }
 
     .deck-stack {
       position: relative;
       width: 100%;
       height: 100%;
-      max-height: 510px;
+      max-height: 540px;
     }
 
     .photo-card {
@@ -239,8 +266,8 @@
       border-radius: 30px;
       overflow: hidden;
       background: linear-gradient(160deg, #FFFFFF 0%, #DFF4FF 100%);
-      border: 2px solid rgba(255, 255, 255, 0.95);
-      box-shadow: var(--shadow-card);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow: var(--card-shadow);
       transform-origin: 50% 85%;
       will-change: transform, opacity;
       touch-action: none;
@@ -251,21 +278,21 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      border-radius: 28px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 26%);
-      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
+      border-radius: 29px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0) 22%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
     .photo-card.depth-1 {
       transform: translate3d(0, 12px, 0) scale(0.95);
-      opacity: 0.88;
+      opacity: 0.86;
       pointer-events: none;
       transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
     }
 
     .photo-card.depth-2 {
       transform: translate3d(0, 22px, 0) scale(0.90);
-      opacity: 0.62;
+      opacity: 0.58;
       pointer-events: none;
       transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
     }
@@ -282,15 +309,15 @@
     }
 
     .photo-card.fly-right {
-      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
-      transform: translate3d(135%, 24px, 0) rotate(18deg) !important;
+      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease;
+      transform: translate3d(135%, 22px, 0) rotate(17deg) !important;
       opacity: 0 !important;
       pointer-events: none;
     }
 
     .photo-card.fly-left {
-      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
-      transform: translate3d(-135%, 24px, 0) rotate(-18deg) !important;
+      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease;
+      transform: translate3d(-135%, 22px, 0) rotate(-17deg) !important;
       opacity: 0 !important;
       pointer-events: none;
     }
@@ -312,102 +339,97 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 20px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(232, 247, 255, 0.78) 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 8px 20px rgba(15, 41, 66, 0.14);
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 9999px;
+      background: rgba(12, 37, 61, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52), 0 8px 20px rgba(12, 37, 61, 0.22);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      color: #FFFFFF;
     }
 
     .card-name {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
     }
 
-    .card-sub {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-top: 1px;
-    }
-
-    .tap-hint {
+    .card-size {
       flex-shrink: 0;
       font-size: 11px;
       font-weight: 700;
-      color: #0284C7;
-      background: rgba(255, 255, 255, 0.88);
-      padding: 4px 9px;
-      border-radius: 9999px;
-      border: 1px solid rgba(14, 165, 233, 0.25);
+      opacity: 0.88;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     }
 
-    /* ---- Swipe Decision Stamp Badges ---- */
+    /* ---- Frosted Decision Stamp Badges ---- */
     .stamp {
       position: absolute;
-      top: 22px;
+      top: 20px;
       z-index: 4;
       padding: 8px 16px;
       border-radius: 9999px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.08em;
       color: #FFFFFF;
-      border: 2px solid rgba(255, 255, 255, 0.92);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(18px) saturate(170%);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 10px 24px rgba(12, 37, 61, 0.22);
       opacity: 0;
-      transform: scale(0.85);
+      transform: scale(0.86);
       pointer-events: none;
       will-change: transform, opacity;
-      box-shadow: 0 10px 24px rgba(15, 41, 66, 0.22);
     }
 
     .stamp.keep {
       right: 18px;
-      background: var(--glass-keep);
+      background: rgba(16, 185, 129, 0.68);
     }
 
     .stamp.delete {
       left: 18px;
-      background: var(--glass-del);
+      background: rgba(244, 63, 94, 0.72);
     }
 
-    /* ---- Empty / Done State Card ---- */
+    /* ---- Done State Card ---- */
     .done-card {
       width: 100%;
       height: 100%;
       max-height: 460px;
       border-radius: 30px;
-      padding: 28px 22px;
+      padding: 28px 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 12px;
-      background: var(--glass-bg);
-      border: 2px solid var(--border-spec);
-      box-shadow: var(--shadow-card);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      gap: 14px;
+    }
+
+    .done-card > * {
+      position: relative;
+      z-index: 1;
     }
 
     .done-orb {
-      width: 68px;
-      height: 68px;
+      width: 62px;
+      height: 62px;
       border-radius: 9999px;
-      background: var(--glass-aqua);
-      color: #FFFFFF;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 14px 28px rgba(14, 165, 233, 0.34), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.56) 0%, rgba(14, 165, 233, 0.42) 100%);
+      color: #062842;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: var(--glass-shadow);
     }
 
     .done-title {
@@ -416,42 +438,30 @@
       margin: 0;
     }
 
-    .done-sub {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--muted);
-      margin: 0;
-      max-width: 280px;
-      line-height: 1.45;
-    }
-
     .done-btns {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
-      margin-top: 6px;
     }
 
-    /* ---- Bottom Action Controls ---- */
+    /* ---- Bottom Frosted Glass Action Controls ---- */
     .controls {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       flex-shrink: 0;
-      padding-top: 2px;
     }
 
     .action-pill {
       flex: 1 1 0;
       min-height: 54px;
       border-radius: 9999px;
-      border: 2px solid rgba(255, 255, 255, 0.88);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       font-family: inherit;
       font-size: 15px;
       font-weight: 800;
@@ -461,16 +471,22 @@
       will-change: transform, opacity;
     }
 
+    .action-pill > *,
+    .action-undo > * {
+      position: relative;
+      z-index: 1;
+    }
+
     .action-pill.keep {
-      background: var(--glass-keep);
-      color: #FFFFFF;
-      box-shadow: 0 12px 26px rgba(16, 185, 129, 0.30), inset 0 2px 0 rgba(255, 255, 255, 0.65);
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0.38) 0%, rgba(16, 185, 129, 0.24) 100%);
+      color: #064E3B;
+      border-color: rgba(255, 255, 255, 0.82);
     }
 
     .action-pill.delete {
-      background: var(--glass-del);
-      color: #FFFFFF;
-      box-shadow: 0 12px 26px rgba(244, 63, 94, 0.30), inset 0 2px 0 rgba(255, 255, 255, 0.65);
+      background: linear-gradient(180deg, rgba(251, 113, 133, 0.38) 0%, rgba(244, 63, 94, 0.24) 100%);
+      color: #881337;
+      border-color: rgba(255, 255, 255, 0.82);
     }
 
     .action-undo {
@@ -478,41 +494,29 @@
       height: 54px;
       flex: 0 0 54px;
       border-radius: 9999px;
-      border: 2px solid var(--border-spec);
-      background: var(--glass-pill);
       color: var(--ink);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: var(--shadow-pill);
       cursor: pointer;
       touch-action: manipulation;
       transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+      will-change: transform, opacity;
     }
 
     .action-pill:active,
     .action-undo:active {
       transform: scale(0.94);
-      opacity: 0.92;
+      opacity: 0.9;
     }
 
     .action-undo:disabled,
     .action-pill:disabled {
-      opacity: 0.45;
+      opacity: 0.4;
       pointer-events: none;
     }
 
-    .direction-hint {
-      display: flex;
-      justify-content: space-between;
-      padding: 0 10px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-
-    /* ---- Drag-and-Drop Overlay ---- */
+    /* ---- Drag & Drop Overlay ---- */
     .drop-veil {
       position: fixed;
       inset: 0;
@@ -521,24 +525,19 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background: rgba(14, 165, 233, 0.24);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(14, 165, 233, 0.18);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
     }
 
-    .drop-veil.is-open {
-      display: flex;
-    }
+    .drop-veil.is-open { display: flex; }
 
     .drop-box {
       width: 100%;
-      max-width: 340px;
-      padding: 32px 20px;
-      border-radius: 30px;
+      max-width: 300px;
+      padding: 28px 20px;
+      border-radius: 28px;
       text-align: center;
-      background: var(--glass-pill);
-      border: 2.5px dashed #0EA5E9;
-      box-shadow: var(--shadow-card);
       font-size: 16px;
       font-weight: 800;
       color: var(--ink);
@@ -552,9 +551,9 @@
       display: none;
       align-items: flex-end;
       justify-content: center;
-      background: rgba(15, 41, 66, 0.36);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(12, 37, 61, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       padding:
         max(14px, env(safe-area-inset-top))
         max(12px, env(safe-area-inset-right))
@@ -562,18 +561,18 @@
         max(12px, env(safe-area-inset-left));
     }
 
-    .sheet-backdrop.is-open {
-      display: flex;
-    }
+    .sheet-backdrop.is-open { display: flex; }
 
     .sheet-card {
       width: 100%;
       max-width: 440px;
-      max-height: 84dvh;
+      max-height: 82dvh;
       border-radius: 28px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(235, 248, 255, 0.95) 100%);
-      border: 2px solid #FFFFFF;
-      box-shadow: 0 24px 54px rgba(15, 41, 66, 0.26);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(235, 248, 255, 0.78) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 24px 54px rgba(12, 37, 61, 0.24), inset 0 1px 0 #FFFFFF;
+      backdrop-filter: blur(26px) saturate(170%);
+      -webkit-backdrop-filter: blur(26px) saturate(170%);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -584,25 +583,25 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 18px 12px;
-      border-bottom: 1px solid rgba(14, 165, 233, 0.14);
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid rgba(12, 37, 61, 0.07);
       flex-shrink: 0;
     }
 
     .sheet-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       margin: 0;
     }
 
     .sheet-body {
-      padding: 14px 18px 18px;
+      padding: 14px 16px 16px;
       overflow-y: auto;
       overscroll-behavior-y: contain;
       -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .filter-row {
@@ -612,43 +611,56 @@
 
     .filter-chip {
       flex: 1;
-      min-height: 34px;
+      min-height: 38px;
       border-radius: 9999px;
-      border: 1.5px solid rgba(14, 165, 233, 0.2);
-      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.52);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
       font-family: inherit;
       font-size: 12px;
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .filter-chip.is-active {
-      background: var(--glass-aqua);
-      color: #FFFFFF;
-      border-color: transparent;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.52) 0%, rgba(14, 165, 233, 0.38) 100%);
+      color: #062842;
+      border-color: rgba(255, 255, 255, 0.9);
+    }
+
+    .export-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .export-row .pill-btn {
+      padding: 0 8px;
+      font-size: 12px;
     }
 
     .review-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .review-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 8px 10px;
+      padding: 7px 9px;
       border-radius: 18px;
-      background: rgba(255, 255, 255, 0.88);
-      border: 1.5px solid rgba(255, 255, 255, 0.95);
-      box-shadow: 0 4px 12px rgba(14, 116, 180, 0.08);
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px rgba(12, 58, 102, 0.06);
     }
 
     .review-thumb {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
       object-fit: cover;
       background: #E0F2FE;
@@ -661,7 +673,7 @@
     }
 
     .review-name {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
@@ -675,44 +687,46 @@
     }
 
     .flip-btn {
-      min-height: 32px;
+      min-height: 36px;
       padding: 0 12px;
       border-radius: 9999px;
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.82);
       font-family: inherit;
       font-size: 11.5px;
       font-weight: 800;
-      color: #FFFFFF;
       cursor: pointer;
       flex-shrink: 0;
+      touch-action: manipulation;
     }
 
-    .flip-btn.is-delete { background: var(--glass-del); }
-    .flip-btn.is-keep { background: var(--glass-keep); }
+    .flip-btn.is-delete {
+      background: rgba(244, 63, 94, 0.22);
+      color: #881337;
+    }
 
-    .export-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+    .flip-btn.is-keep {
+      background: rgba(16, 185, 129, 0.22);
+      color: #064E3B;
     }
 
     .step-card {
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-radius: 18px;
-      background: rgba(255, 255, 255, 0.9);
-      border: 1.5px solid rgba(14, 165, 233, 0.16);
+      background: rgba(255, 255, 255, 0.64);
+      border: 1px solid rgba(255, 255, 255, 0.9);
       display: flex;
-      gap: 11px;
-      align-items: flex-start;
+      gap: 10px;
+      align-items: center;
     }
 
     .step-num {
       width: 26px;
       height: 26px;
       border-radius: 9999px;
-      background: var(--glass-aqua);
-      color: #FFFFFF;
-      font-size: 12.5px;
+      background: rgba(14, 165, 233, 0.22);
+      color: #0369A1;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      font-size: 12px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -721,27 +735,16 @@
     }
 
     .step-card h4 {
-      margin: 0 0 3px;
+      margin: 0;
       font-size: 13.5px;
       font-weight: 800;
     }
 
     .step-card p {
-      margin: 0;
-      font-size: 12px;
+      margin: 2px 0 0;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--muted);
-      line-height: 1.45;
-    }
-
-    .note-box {
-      padding: 11px 13px;
-      border-radius: 16px;
-      background: rgba(14, 165, 233, 0.10);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink);
-      line-height: 1.45;
     }
 
     /* ---- Full-Screen Preview Lightbox ---- */
@@ -752,14 +755,26 @@
       display: none;
       flex-direction: column;
       justify-content: space-between;
-      padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
-      background: rgba(8, 22, 36, 0.92);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      background: rgba(8, 22, 36, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
     }
 
-    .preview-veil.is-open {
-      display: flex;
+    .preview-veil.is-open { display: flex; }
+
+    .preview-veil .action-pill.keep {
+      background: rgba(16, 185, 129, 0.42);
+      color: #FFFFFF;
+    }
+
+    .preview-veil .action-pill.delete {
+      background: rgba(244, 63, 94, 0.45);
+      color: #FFFFFF;
     }
 
     .preview-img-wrap {
@@ -782,11 +797,14 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: max(92px, calc(env(safe-area-inset-bottom) + 84px));
+      bottom: max(84px, calc(env(safe-area-inset-bottom) + 76px));
       z-index: 70;
-      padding: 9px 16px;
+      padding: 8px 16px;
       border-radius: 9999px;
-      background: rgba(15, 41, 66, 0.9);
+      background: rgba(12, 37, 61, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       color: #FFFFFF;
       font-size: 12.5px;
       font-weight: 700;
@@ -795,9 +813,6 @@
       transform: translate3d(-50%, 10px, 0);
       transition: transform 180ms ease, opacity 180ms ease;
       white-space: nowrap;
-      max-width: 90vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .toast.is-show {
@@ -811,29 +826,11 @@
     }
 
     @media (max-width: 768px) {
-      .pill-btn {
-        min-height: 44px;
-        padding: 0 14px;
-      }
-      .pill-btn.is-icon {
-        width: 44px;
-        min-width: 44px;
-        min-height: 44px;
-      }
-      .stat-pill {
-        min-height: 44px;
-        padding: 0 8px;
-        font-size: 12px;
-      }
-      .filter-chip {
-        min-height: 44px;
-        touch-action: manipulation;
-      }
-      .flip-btn {
-        min-height: 40px;
-        padding: 0 13px;
-        touch-action: manipulation;
-      }
+      .pill-btn { min-height: 44px; }
+      .pill-btn.is-icon { width: 44px; min-width: 44px; min-height: 44px; }
+      .stat-pill { min-height: 44px; }
+      .filter-chip { min-height: 44px; }
+      .flip-btn { min-height: 40px; }
     }
 
     @media (max-width: 400px) {
@@ -845,30 +842,15 @@
           max(12px, env(safe-area-inset-bottom))
           max(12px, env(safe-area-inset-left));
       }
-      .brand-title {
-        font-size: 17px;
-      }
-      .stats-strip {
-        gap: 6px;
-      }
-      .stat-pill {
-        font-size: 11.5px;
-        gap: 4px;
-      }
-      .action-pill {
-        min-height: 50px;
-        font-size: 14.5px;
-      }
-      .action-undo {
-        width: 50px;
-        height: 50px;
-        flex: 0 0 50px;
-      }
+      .stat-pill { font-size: 11.5px; padding: 0 6px; }
+      .action-pill { min-height: 50px; font-size: 14.5px; }
+      .action-undo { width: 50px; height: 50px; flex: 0 0 50px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .photo-card,
       .pill-btn,
+      .stat-pill,
       .action-pill,
       .action-undo,
       .sheet-card,
@@ -883,79 +865,69 @@
   <input id="photo-input" type="file" accept="image/*" multiple hidden />
 
   <main class="app">
-    <!-- Top Header -->
     <header class="topbar">
       <div class="brand">
         <img src="/favicon.svg" alt="SwipeClean" class="brand-icon" />
         <span class="brand-title">SwipeClean</span>
       </div>
       <div class="top-actions">
-        <button id="btn-add" type="button" class="pill-btn is-aqua" aria-label="Add Photos">
+        <button id="btn-add" type="button" class="pill-btn glass is-aqua" aria-label="Add">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          <span>Add Photos</span>
+          <span>Add</span>
         </button>
-        <button id="btn-shortcuts" type="button" class="pill-btn is-icon" aria-label="iOS Shortcuts Guide" title="iOS Shortcuts Guide">
+        <button id="btn-export-top" type="button" class="pill-btn glass" aria-label="Export">
+          <span>Export</span>
+        </button>
+        <button id="btn-shortcuts" type="button" class="pill-btn glass is-icon" aria-label="Shortcuts" title="Shortcuts">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
         </button>
       </div>
     </header>
 
-    <!-- Live Counters -->
-    <section class="stats-strip" aria-label="Photo counts">
-      <button type="button" class="stat-pill" data-open-review="keep">
+    <section class="stats-strip" aria-label="Counts">
+      <button type="button" class="stat-pill glass" data-open-review="keep">
         <span class="stat-dot keep"></span>
         <span>Keep <strong id="cnt-keep">0</strong></span>
       </button>
-      <button type="button" class="stat-pill" data-open-review="all">
-        <span class="stat-dot left"></span>
-        <span>Left <strong id="cnt-left">0</strong></span>
+      <button type="button" class="stat-pill glass" data-open-review="all">
+        <strong id="cnt-progress">0/0</strong>
       </button>
-      <button type="button" class="stat-pill" data-open-review="delete">
+      <button type="button" class="stat-pill glass" data-open-review="delete">
         <span class="stat-dot del"></span>
-        <span>Delete <strong id="cnt-del">0</strong></span>
+        <span>To Delete <strong id="cnt-del">0</strong></span>
       </button>
     </section>
 
-    <!-- Stacked Photo Deck -->
-    <section class="deck-stage" aria-label="Photo swipe deck">
+    <section class="deck-stage" aria-label="Deck">
       <div id="deck-stack" class="deck-stack"></div>
     </section>
 
-    <!-- Direction Helper -->
-    <div class="direction-hint" aria-hidden="true">
-      <span>← Swipe Left to Keep</span>
-      <span>Swipe Right to Delete →</span>
-    </div>
-
-    <!-- Bottom Pill Controls -->
     <footer class="controls">
-      <button id="btn-keep" type="button" class="action-pill keep" aria-label="Keep photo">
+      <button id="btn-keep" type="button" class="action-pill glass keep" aria-label="Keep">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         <span>Keep</span>
       </button>
-      <button id="btn-undo" type="button" class="action-undo" aria-label="Undo last swipe" title="Undo (Z)">
+      <button id="btn-undo" type="button" class="action-undo glass" aria-label="Undo" title="Undo">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
       </button>
-      <button id="btn-delete" type="button" class="action-pill delete" aria-label="Delete photo">
+      <button id="btn-delete" type="button" class="action-pill glass delete" aria-label="Delete">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         <span>Delete</span>
       </button>
     </footer>
   </main>
 
-  <!-- Drag & Drop Overlay -->
   <div id="drop-veil" class="drop-veil" aria-hidden="true">
-    <div class="drop-box">Drop photos here to start swiping</div>
+    <div class="drop-box glass">Drop Photos</div>
   </div>
 
-  <!-- Full-Screen Preview Lightbox -->
-  <div id="preview-veil" class="preview-veil" role="dialog" aria-modal="true" aria-label="Full photo preview">
+  <div id="preview-veil" class="preview-veil" role="dialog" aria-modal="true" aria-label="Preview">
     <div class="topbar">
       <div style="color:#FFFFFF;min-width:0;">
-        <div id="preview-name" style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
-        <div id="preview-meta" style="font-size:11.5px;opacity:0.75;"></div>
+        <div id="preview-name" style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        <div id="preview-meta" style="font-size:11px;opacity:0.75;"></div>
       </div>
-      <button id="btn-close-preview" type="button" class="pill-btn is-icon" aria-label="Close preview">
+      <button id="btn-close-preview" type="button" class="pill-btn glass is-icon" aria-label="Close">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
@@ -963,81 +935,72 @@
       <img id="preview-img" class="preview-img" alt="Preview" />
     </div>
     <div class="controls">
-      <button id="btn-preview-keep" type="button" class="action-pill keep">Keep</button>
-      <button id="btn-preview-del" type="button" class="action-pill delete">Delete</button>
+      <button id="btn-preview-keep" type="button" class="action-pill glass keep">Keep</button>
+      <button id="btn-preview-del" type="button" class="action-pill glass delete">Delete</button>
     </div>
   </div>
 
-  <!-- Review & Export Modal -->
-  <div id="review-modal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Review decisions">
+  <div id="review-modal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="To Delete">
     <div class="sheet-card">
       <div class="sheet-head">
-        <h2 class="sheet-title">Review &amp; Export</h2>
-        <button id="btn-close-review" type="button" class="pill-btn is-icon" aria-label="Close review">
+        <h2 class="sheet-title">To Delete</h2>
+        <button id="btn-close-review" type="button" class="pill-btn glass is-icon" aria-label="Close">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <div class="sheet-body">
         <div class="filter-row" role="tablist">
-          <button type="button" class="filter-chip is-active" data-filter="delete">Delete (<span id="rev-del-cnt">0</span>)</button>
+          <button type="button" class="filter-chip is-active" data-filter="delete">To Delete (<span id="rev-del-cnt">0</span>)</button>
           <button type="button" class="filter-chip" data-filter="keep">Keep (<span id="rev-keep-cnt">0</span>)</button>
           <button type="button" class="filter-chip" data-filter="all">All (<span id="rev-all-cnt">0</span>)</button>
         </div>
 
-        <div class="export-grid">
-          <button id="btn-copy-list" type="button" class="pill-btn is-aqua">Copy Delete List</button>
-          <button id="btn-open-shortcuts-from-review" type="button" class="pill-btn">iOS Shortcuts</button>
-          <button id="btn-export-csv" type="button" class="pill-btn">Export CSV</button>
-          <button id="btn-export-json" type="button" class="pill-btn">Export JSON</button>
+        <div class="export-row">
+          <button id="btn-copy-list" type="button" class="pill-btn glass is-aqua">Copy</button>
+          <button id="btn-export-csv" type="button" class="pill-btn glass">CSV</button>
+          <button id="btn-export-json" type="button" class="pill-btn glass">JSON</button>
+          <button id="btn-open-shortcuts-from-review" type="button" class="pill-btn glass">Shortcuts</button>
         </div>
 
         <div id="review-list" class="review-list"></div>
 
-        <button id="btn-reset-session" type="button" class="pill-btn" style="color:#E11D48;">Clear Saved List</button>
+        <button id="btn-reset-session" type="button" class="pill-btn glass" style="color:#BE123C;">Clear</button>
       </div>
     </div>
   </div>
 
-  <!-- iOS Shortcuts Guide Drawer -->
-  <div id="shortcuts-modal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="iOS Shortcuts Guide">
+  <div id="shortcuts-modal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Shortcuts">
     <div class="sheet-card">
       <div class="sheet-head">
-        <h2 class="sheet-title">iOS Shortcuts Guide</h2>
-        <button id="btn-close-shortcuts" type="button" class="pill-btn is-icon" aria-label="Close guide">
+        <h2 class="sheet-title">Shortcuts</h2>
+        <button id="btn-close-shortcuts" type="button" class="pill-btn glass is-icon" aria-label="Close">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <div class="sheet-body">
-        <div class="note-box">
-          Safari keeps your Apple Photos library private and cannot delete photos directly. Copy your Delete checklist below and run a quick 3-step Apple Shortcut to clear them in seconds.
-        </div>
-
         <div class="step-card">
           <span class="step-num">1</span>
           <div>
             <h4>Find Photos</h4>
-            <p>In Apple Shortcuts, add <strong>Get Clipboard</strong> → <strong>Split Text by New Lines</strong> → <strong>Repeat with Each</strong> → <strong>Find Photos</strong> where <em>Name is Repeat Item</em>.</p>
+            <p>Clipboard → Split → Match Name</p>
           </div>
         </div>
-
         <div class="step-card">
           <span class="step-num">2</span>
           <div>
             <h4>Delete Photos</h4>
-            <p>Add <strong>Delete Photos</strong> inside the loop (or after collecting matches). iOS asks once for confirmation before moving them out of your library.</p>
+            <p>Confirm once in iOS</p>
           </div>
         </div>
-
         <div class="step-card">
           <span class="step-num">3</span>
           <div>
             <h4>Recently Deleted</h4>
-            <p>Removed photos wait safely in <strong>Photos → Utilities → Recently Deleted</strong> for 30 days, or tap <em>Delete All</em> there to reclaim storage immediately.</p>
+            <p>30-day recovery</p>
           </div>
         </div>
-
-        <button id="btn-copy-shortcut-list" type="button" class="pill-btn is-aqua" style="min-height:46px;font-size:14px;">
-          Copy Delete Checklist (<span id="sc-del-cnt">0</span>)
+        <button id="btn-copy-shortcut-list" type="button" class="pill-btn glass is-aqua" style="min-height:46px;font-size:14px;">
+          Copy To Delete (<span id="sc-del-cnt">0</span>)
         </button>
       </div>
     </div>
@@ -1050,7 +1013,7 @@
       const STORAGE_KEY = 'swipeclean_session_v1';
       const SWIPE_THRESHOLD = 110;
 
-      function makeDemoSvg(title, subtitle, c1, c2, accent) {
+      function makeDemoSvg(title, c1, c2, accent) {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
           <defs>
             <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -1063,23 +1026,22 @@
           <circle cx="130" cy="240" r="56" fill="#FFFFFF" fill-opacity="0.22"/>
           <path d="M0 570 Q150 430 310 540 T600 490 L600 800 L0 800 Z" fill="#0F2942" fill-opacity="0.16"/>
           <path d="M0 640 Q210 530 410 620 T600 590 L600 800 L0 800 Z" fill="#FFFFFF" fill-opacity="0.22"/>
-          <text x="300" y="380" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="40" font-weight="800" fill="#FFFFFF">${title}</text>
-          <text x="300" y="424" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="600" fill="#FFFFFF" fill-opacity="0.88">${subtitle}</text>
+          <text x="300" y="395" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="40" font-weight="800" fill="#FFFFFF">${title}</text>
         </svg>`;
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
       }
 
       const DEMO_DECK = [
-        { id: 'demo-1', name: 'IMG_4821_Sunset.JPG', size: 3240000, date: 'Today · 6:14 PM', isDemo: true, src: makeDemoSvg('Golden Coast', 'Sharp sunset shot', '#38BDF8', '#FB7185', '#FDE047') },
-        { id: 'demo-2', name: 'IMG_4822_Blurry.JPG', size: 2810000, date: 'Today · 6:15 PM', isDemo: true, src: makeDemoSvg('Pocket Blur', 'Accidental camera tap', '#94A3B8', '#475569', '#CBD5E1') },
-        { id: 'demo-3', name: 'IMG_4829_Latte_Copy.HEIC', size: 2150000, date: 'Yesterday · 9:40 AM', isDemo: true, src: makeDemoSvg('Morning Latte', 'Duplicate burst #2', '#F59E0B', '#D97706', '#FEF3C7') },
-        { id: 'demo-4', name: 'Screenshot_Receipt.PNG', size: 840000, date: 'Yesterday · 2:11 PM', isDemo: true, src: makeDemoSvg('Old Receipt', 'One-time screenshot', '#60A5FA', '#3B82F6', '#DBEAFE') },
-        { id: 'demo-5', name: 'IMG_4835_Beach.HEIC', size: 4120000, date: 'Mon · 4:02 PM', isDemo: true, src: makeDemoSvg('Aqua Bay', 'Keeper vacation photo', '#22D3EE', '#0284C7', '#A5F3FC') },
-        { id: 'demo-6', name: 'IMG_4836_Burst3.HEIC', size: 3890000, date: 'Mon · 4:02 PM', isDemo: true, src: makeDemoSvg('Burst Frame #3', 'Extra frame to clear', '#34D399', '#059669', '#D1FAE5') }
+        { id: 'demo-1', name: 'IMG_4821_Sunset.JPG', size: 3240000, date: 'Today', isDemo: true, src: makeDemoSvg('Golden Coast', '#38BDF8', '#FB7185', '#FDE047') },
+        { id: 'demo-2', name: 'IMG_4822_Blur.JPG', size: 2810000, date: 'Today', isDemo: true, src: makeDemoSvg('Pocket Blur', '#94A3B8', '#475569', '#CBD5E1') },
+        { id: 'demo-3', name: 'IMG_4829_Latte.HEIC', size: 2150000, date: 'Yesterday', isDemo: true, src: makeDemoSvg('Morning Latte', '#F59E0B', '#D97706', '#FEF3C7') },
+        { id: 'demo-4', name: 'Receipt_04.PNG', size: 840000, date: 'Yesterday', isDemo: true, src: makeDemoSvg('Receipt', '#60A5FA', '#3B82F6', '#DBEAFE') },
+        { id: 'demo-5', name: 'IMG_4835_Beach.HEIC', size: 4120000, date: 'Mon', isDemo: true, src: makeDemoSvg('Aqua Bay', '#22D3EE', '#0284C7', '#A5F3FC') },
+        { id: 'demo-6', name: 'IMG_4836_Burst3.HEIC', size: 3890000, date: 'Mon', isDemo: true, src: makeDemoSvg('Burst #3', '#34D399', '#059669', '#D1FAE5') }
       ];
 
       let photos = [];
-      let decisions = {}; // id -> { id, name, size, date, decision: 'keep'|'delete', decidedAt, isDemo }
+      let decisions = {};
       let historyStack = [];
       let reviewFilter = 'delete';
       let isAnimatingSwipe = false;
@@ -1100,7 +1062,7 @@
         el.textContent = msg;
         el.classList.add('is-show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('is-show'), 2100);
+        toastTimer = setTimeout(() => el.classList.remove('is-show'), 1800);
       }
 
       function saveDecisions() {
@@ -1133,17 +1095,19 @@
       function updateCounters() {
         const keepList = getDecisionEntries('keep');
         const delList = getDecisionEntries('delete');
-        const leftList = getRemainingPhotos();
+        const remaining = getRemainingPhotos();
+        const total = photos.length;
+        const done = Math.max(0, total - remaining.length);
 
         $('cnt-keep').textContent = keepList.length;
         $('cnt-del').textContent = delList.length;
-        $('cnt-left').textContent = leftList.length;
+        $('cnt-progress').textContent = `${done}/${total}`;
         $('rev-del-cnt').textContent = delList.length;
         $('rev-keep-cnt').textContent = keepList.length;
         $('rev-all-cnt').textContent = keepList.length + delList.length;
         $('sc-del-cnt').textContent = delList.length;
 
-        const hasCards = leftList.length > 0;
+        const hasCards = remaining.length > 0;
         $('btn-keep').disabled = !hasCards;
         $('btn-delete').disabled = !hasCards;
         $('btn-undo').disabled = historyStack.length === 0;
@@ -1157,16 +1121,15 @@
         if (!remaining.length) {
           const delCount = getDecisionEntries('delete').length;
           stack.innerHTML = `
-            <div class="done-card">
+            <div class="done-card glass">
               <div class="done-orb">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
               </div>
-              <h2 class="done-title">All caught up!</h2>
-              <p class="done-sub">${delCount > 0 ? `${delCount} photo${delCount === 1 ? '' : 's'} ready to review and clear.` : 'Add more photos or replay the demo deck anytime.'}</p>
+              <h2 class="done-title">Done</h2>
               <div class="done-btns">
-                <button type="button" class="pill-btn is-aqua" data-inline-action="add">Add Photos</button>
-                <button type="button" class="pill-btn" data-inline-action="review">Review (${delCount})</button>
-                <button type="button" class="pill-btn" data-inline-action="demo">Demo Deck</button>
+                <button type="button" class="pill-btn glass is-aqua" data-inline-action="add">Add</button>
+                <button type="button" class="pill-btn glass" data-inline-action="review">To Delete (${delCount})</button>
+                <button type="button" class="pill-btn glass" data-inline-action="demo">Demo</button>
               </div>
             </div>
           `;
@@ -1177,7 +1140,7 @@
         stack.innerHTML = '';
 
         visible.forEach((photo, idx) => {
-          const depth = visible.length - 1 - idx; // 0 = top, 1 = middle, 2 = back
+          const depth = visible.length - 1 - idx;
           const card = document.createElement('article');
           card.className = `photo-card ${depth === 0 ? 'is-top' : `depth-${depth}`}`;
           card.dataset.id = photo.id;
@@ -1186,15 +1149,12 @@
             <div class="stamp keep">KEEP</div>
             <div class="stamp delete">DELETE</div>
             <div class="card-meta">
-              <div style="min-width:0;">
-                <div class="card-name"></div>
-                <div class="card-sub"></div>
-              </div>
-              <span class="tap-hint">Tap to view</span>
+              <span class="card-name"></span>
+              <span class="card-size"></span>
             </div>
           `;
           card.querySelector('.card-name').textContent = photo.name;
-          card.querySelector('.card-sub').textContent = [formatBytes(photo.size), photo.date].filter(Boolean).join(' · ');
+          card.querySelector('.card-size').textContent = formatBytes(photo.size);
 
           if (depth === 0) attachDrag(card, photo);
           stack.appendChild(card);
@@ -1233,11 +1193,11 @@
           const ratio = Math.min(1, Math.abs(dx) / SWIPE_THRESHOLD);
           if (dx > 12) {
             delStamp.style.opacity = String(ratio);
-            delStamp.style.transform = `scale(${0.85 + ratio * 0.2})`;
+            delStamp.style.transform = `scale(${0.86 + ratio * 0.18})`;
             keepStamp.style.opacity = '0';
           } else if (dx < -12) {
             keepStamp.style.opacity = String(ratio);
-            keepStamp.style.transform = `scale(${0.85 + ratio * 0.2})`;
+            keepStamp.style.transform = `scale(${0.86 + ratio * 0.18})`;
             delStamp.style.opacity = '0';
           } else {
             keepStamp.style.opacity = '0';
@@ -1298,7 +1258,7 @@
           const stamp = card.querySelector(decision === 'delete' ? '.stamp.delete' : '.stamp.keep');
           if (stamp) {
             stamp.style.opacity = '1';
-            stamp.style.transform = 'scale(1.05)';
+            stamp.style.transform = 'scale(1.04)';
           }
           card.classList.add(decision === 'delete' ? 'fly-right' : 'fly-left');
           setTimeout(() => {
@@ -1317,35 +1277,26 @@
         delete decisions[lastId];
         saveDecisions();
         renderDeck();
-        showToast('Undid last photo');
+        showToast('Undone');
       }
 
       function ingestFiles(fileList) {
         const files = Array.from(fileList || []).filter(f => f && /^image\//i.test(f.type));
-        if (!files.length) {
-          showToast('Please choose image files');
-          return;
-        }
-        // Replace demo-only deck cleanly when user adds their own photos
-        if (photos.length && photos.every(p => p.isDemo)) {
-          photos = [];
-        }
-        const added = files.map((file, idx) => {
-          const id = `${file.name}__${file.size}__${file.lastModified}__${idx}`;
-          return {
-            id,
-            name: file.name,
-            size: file.size,
-            date: new Date(file.lastModified).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
-            isDemo: false,
-            src: URL.createObjectURL(file)
-          };
-        });
+        if (!files.length) return;
+        if (photos.length && photos.every(p => p.isDemo)) photos = [];
+        const added = files.map((file, idx) => ({
+          id: `${file.name}__${file.size}__${file.lastModified}__${idx}`,
+          name: file.name,
+          size: file.size,
+          date: new Date(file.lastModified).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+          isDemo: false,
+          src: URL.createObjectURL(file)
+        }));
         const existingIds = new Set(photos.map(p => p.id));
         const fresh = added.filter(p => !existingIds.has(p.id));
         photos = [...fresh, ...photos];
         renderDeck();
-        showToast(`Added ${fresh.length} photo${fresh.length === 1 ? '' : 's'}`);
+        showToast(`+${fresh.length}`);
       }
 
       function resetDemoDeck() {
@@ -1354,17 +1305,15 @@
         historyStack = [];
         saveDecisions();
         renderDeck();
-        showToast('Demo deck ready');
       }
 
-      /* ---- Preview Lightbox ---- */
       let previewPhoto = null;
       function openPreview(photo) {
         if (!photo) return;
         previewPhoto = photo;
         $('preview-img').src = photo.src;
         $('preview-name').textContent = photo.name;
-        $('preview-meta').textContent = [formatBytes(photo.size), photo.date].filter(Boolean).join(' · ');
+        $('preview-meta').textContent = formatBytes(photo.size);
         $('preview-veil').classList.add('is-open');
       }
 
@@ -1373,21 +1322,20 @@
         $('preview-veil').classList.remove('is-open');
       }
 
-      /* ---- Review & Export ---- */
       function renderReviewList() {
         const box = $('review-list');
         const list = getDecisionEntries(reviewFilter);
         updateCounters();
 
         if (!list.length) {
-          box.innerHTML = `<div class="note-box" style="text-align:center;">No photos in this list yet.</div>`;
+          box.innerHTML = `<div class="step-card" style="justify-content:center;color:var(--muted);font-size:12.5px;font-weight:700;">Empty</div>`;
           return;
         }
 
         const photoMap = new Map(photos.map(p => [p.id, p]));
         box.innerHTML = '';
         list.forEach(item => {
-          const src = photoMap.get(item.id)?.src || '/icon.svg';
+          const src = photoMap.get(item.id)?.src || '/favicon.svg';
           const row = document.createElement('div');
           row.className = 'review-row';
           row.innerHTML = `
@@ -1399,7 +1347,7 @@
             <button type="button" class="flip-btn ${item.decision === 'delete' ? 'is-delete' : 'is-keep'}"></button>
           `;
           row.querySelector('.review-name').textContent = item.name;
-          row.querySelector('.review-meta').textContent = [formatBytes(item.size), item.date].filter(Boolean).join(' · ') || 'Saved';
+          row.querySelector('.review-meta').textContent = formatBytes(item.size);
           const btn = row.querySelector('.flip-btn');
           btn.textContent = item.decision === 'delete' ? 'Delete ⇄' : 'Keep ⇄';
           btn.addEventListener('click', () => {
@@ -1424,14 +1372,10 @@
 
       async function copyDeleteChecklist() {
         const del = getDecisionEntries('delete');
-        if (!del.length) {
-          showToast('No photos marked for Delete yet');
-          return;
-        }
+        if (!del.length) return showToast('Empty');
         const text = del.map(d => d.name).join('\n');
         try {
           await navigator.clipboard.writeText(text);
-          showToast(`Copied ${del.length} filename${del.length === 1 ? '' : 's'}`);
         } catch (_) {
           const ta = document.createElement('textarea');
           ta.value = text;
@@ -1441,8 +1385,8 @@
           ta.select();
           document.execCommand('copy');
           ta.remove();
-          showToast(`Copied ${del.length} filename${del.length === 1 ? '' : 's'}`);
         }
+        showToast(`Copied (${del.length})`);
       }
 
       function downloadFile(filename, content, mime) {
@@ -1457,7 +1401,7 @@
 
       function exportCsv() {
         const del = getDecisionEntries('delete');
-        if (!del.length) return showToast('No photos marked for Delete yet');
+        if (!del.length) return showToast('Empty');
         const rows = [['Filename', 'SizeBytes', 'Date', 'Decision', 'DecidedAt']];
         del.forEach(d => rows.push([
           `"${String(d.name || '').replace(/"/g, '""')}"`,
@@ -1466,19 +1410,19 @@
           d.decision,
           new Date(d.decidedAt || Date.now()).toISOString()
         ]));
-        downloadFile('swipeclean_delete_list.csv', rows.map(r => r.join(',')).join('\n'), 'text/csv;charset=utf-8');
-        showToast('Exported CSV checklist');
+        downloadFile('swipeclean_to_delete.csv', rows.map(r => r.join(',')).join('\n'), 'text/csv;charset=utf-8');
+        showToast('CSV');
       }
 
       function exportJson() {
         const del = getDecisionEntries('delete');
-        if (!del.length) return showToast('No photos marked for Delete yet');
-        downloadFile('swipeclean_delete_list.json', JSON.stringify({ exportedAt: new Date().toISOString(), count: del.length, items: del }, null, 2), 'application/json');
-        showToast('Exported JSON list');
+        if (!del.length) return showToast('Empty');
+        downloadFile('swipeclean_to_delete.json', JSON.stringify({ exportedAt: new Date().toISOString(), count: del.length, items: del }, null, 2), 'application/json');
+        showToast('JSON');
       }
 
-      /* ---- Event Wiring ---- */
       $('btn-add').addEventListener('click', () => $('photo-input').click());
+      $('btn-export-top').addEventListener('click', () => openReview('delete'));
       $('photo-input').addEventListener('change', e => {
         ingestFiles(e.target.files);
         e.target.value = '';
@@ -1540,7 +1484,7 @@
         saveDecisions();
         renderReviewList();
         renderDeck();
-        showToast('Cleared saved list');
+        showToast('Cleared');
       });
 
       $('btn-shortcuts').addEventListener('click', () => {
@@ -1553,7 +1497,6 @@
       });
       $('btn-copy-shortcut-list').addEventListener('click', copyDeleteChecklist);
 
-      /* ---- Window Drag & Drop ---- */
       let dragDepth = 0;
       window.addEventListener('dragenter', e => {
         e.preventDefault();
@@ -1572,7 +1515,6 @@
         if (e.dataTransfer && e.dataTransfer.files) ingestFiles(e.dataTransfer.files);
       });
 
-      /* ---- Keyboard Shortcuts (Ignored when input/select/textarea is focused) ---- */
       window.addEventListener('keydown', e => {
         const t = e.target;
         if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) {
@@ -1602,7 +1544,6 @@
         }
       });
 
-      /* ---- VisualViewport Keyboard Safety for iOS Safari ---- */
       if (window.visualViewport) {
         const syncViewport = () => {
           document.documentElement.style.setProperty('--vvh', `${Math.round(window.visualViewport.height)}px`);
@@ -1611,7 +1552,6 @@
         syncViewport();
       }
 
-      /* ---- Boot ---- */
       loadDecisions();
       photos = DEMO_DECK.map(p => ({ ...p }));
       renderDeck();
