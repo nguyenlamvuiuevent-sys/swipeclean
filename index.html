@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SwipeClean" />
+  <meta name="theme-color" content="#38BDF8" />
+  <title>SwipeClean</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --aqua-top: #BCEBFF;
+      --aqua-mid: #E6F7FF;
+      --aqua-bot: #FFFFFF;
+      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(226, 245, 255, 0.72) 100%);
+      --glass-pill: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(225, 245, 255, 0.84) 100%);
+      --glass-aqua: linear-gradient(180deg, #5DD2FF 0%, #0EA5E9 100%);
+      --glass-keep: linear-gradient(180deg, #4ADE80 0%, #10B981 100%);
+      --glass-del: linear-gradient(180deg, #FF7A7A 0%, #F43F5E 100%);
+      --ink: #0F2942;
+      --muted: #52718E;
+      --border-spec: rgba(255, 255, 255, 0.92);
+      --border-soft: rgba(14, 165, 233, 0.22);
+      --shadow-card: 0 20px 44px rgba(14, 96, 158, 0.18), 0 4px 14px rgba(14, 96, 158, 0.08);
+      --shadow-pill: 0 10px 24px rgba(14, 116, 180, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: "Plus Jakarta Sans", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(110% 60% at 50% 0%, #8EE0FF 0%, rgba(188, 235, 255, 0.55) 45%, rgba(255, 255, 255, 0) 78%),
+        linear-gradient(180deg, var(--aqua-top) 0%, var(--aqua-mid) 44%, var(--aqua-bot) 100%);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        16px
+        max(14px, env(safe-area-inset-bottom));
+      gap: 10px;
+    }
+
+    /* ---- Top Bar ---- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      box-shadow: 0 6px 14px rgba(14, 165, 233, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .top-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    /* ---- Glossy Glass Pills ---- */
+    .pill-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--border-spec);
+      background: var(--glass-pill);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-pill);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+      will-change: transform, opacity;
+    }
+
+    .pill-btn.is-aqua {
+      background: var(--glass-aqua);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow: 0 10px 22px rgba(14, 165, 233, 0.32), inset 0 1.5px 0 rgba(255, 255, 255, 0.68);
+    }
+
+    .pill-btn.is-icon {
+      width: 38px;
+      padding: 0;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+      opacity: 0.92;
+    }
+
+    @media (hover: hover) {
+      .pill-btn:hover {
+        transform: translateY(-1px);
+      }
+    }
+
+    /* ---- Counter Strip ---- */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--border-spec);
+      background: var(--glass-bg);
+      box-shadow: 0 8px 18px rgba(14, 116, 180, 0.10), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 140ms ease;
+    }
+
+    .stat-pill:active {
+      transform: scale(0.96);
+    }
+
+    .stat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .stat-dot.keep { background: #10B981; }
+    .stat-dot.del { background: #F43F5E; }
+    .stat-dot.left { background: #0EA5E9; }
+
+    /* ---- Stacked Card Deck Stage ---- */
+    .deck-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 2px 10px;
+    }
+
+    .deck-stack {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-height: 510px;
+    }
+
+    .photo-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 30px;
+      overflow: hidden;
+      background: linear-gradient(160deg, #FFFFFF 0%, #DFF4FF 100%);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow: var(--shadow-card);
+      transform-origin: 50% 85%;
+      will-change: transform, opacity;
+      touch-action: none;
+    }
+
+    .photo-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 26%);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .photo-card.depth-1 {
+      transform: translate3d(0, 12px, 0) scale(0.95);
+      opacity: 0.88;
+      pointer-events: none;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+    }
+
+    .photo-card.depth-2 {
+      transform: translate3d(0, 22px, 0) scale(0.90);
+      opacity: 0.62;
+      pointer-events: none;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+    }
+
+    .photo-card.is-top {
+      z-index: 5;
+      cursor: grab;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+    }
+
+    .photo-card.is-top.is-dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    .photo-card.fly-right {
+      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+      transform: translate3d(135%, 24px, 0) rotate(18deg) !important;
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    .photo-card.fly-left {
+      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+      transform: translate3d(-135%, 24px, 0) rotate(-18deg) !important;
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    .photo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .card-meta {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(232, 247, 255, 0.78) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 8px 20px rgba(15, 41, 66, 0.14);
+    }
+
+    .card-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .tap-hint {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0284C7;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 4px 9px;
+      border-radius: 9999px;
+      border: 1px solid rgba(14, 165, 233, 0.25);
+    }
+
+    /* ---- Swipe Decision Stamp Badges ---- */
+    .stamp {
+      position: absolute;
+      top: 22px;
+      z-index: 4;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #FFFFFF;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      opacity: 0;
+      transform: scale(0.85);
+      pointer-events: none;
+      will-change: transform, opacity;
+      box-shadow: 0 10px 24px rgba(15, 41, 66, 0.22);
+    }
+
+    .stamp.keep {
+      right: 18px;
+      background: var(--glass-keep);
+    }
+
+    .stamp.delete {
+      left: 18px;
+      background: var(--glass-del);
+    }
+
+    /* ---- Empty / Done State Card ---- */
+    .done-card {
+      width: 100%;
+      height: 100%;
+      max-height: 460px;
+      border-radius: 30px;
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      background: var(--glass-bg);
+      border: 2px solid var(--border-spec);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .done-orb {
+      width: 68px;
+      height: 68px;
+      border-radius: 9999px;
+      background: var(--glass-aqua);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 28px rgba(14, 165, 233, 0.34), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .done-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .done-sub {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 0;
+      max-width: 280px;
+      line-height: 1.45;
+    }
+
+    .done-btns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    /* ---- Bottom Action Controls ---- */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .action-pill {
+      flex: 1 1 0;
+      min-height: 54px;
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 255, 255, 0.88);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+      will-change: transform, opacity;
+    }
+
+    .action-pill.keep {
+      background: var(--glass-keep);
+      color: #FFFFFF;
+      box-shadow: 0 12px 26px rgba(16, 185, 129, 0.30), inset 0 2px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .action-pill.delete {
+      background: var(--glass-del);
+      color: #FFFFFF;
+      box-shadow: 0 12px 26px rgba(244, 63, 94, 0.30), inset 0 2px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .action-undo {
+      width: 54px;
+      height: 54px;
+      flex: 0 0 54px;
+      border-radius: 9999px;
+      border: 2px solid var(--border-spec);
+      background: var(--glass-pill);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-pill);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+    }
+
+    .action-pill:active,
+    .action-undo:active {
+      transform: scale(0.94);
+      opacity: 0.92;
+    }
+
+    .action-undo:disabled,
+    .action-pill:disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .direction-hint {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    /* ---- Drag-and-Drop Overlay ---- */
+    .drop-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(14, 165, 233, 0.24);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .drop-veil.is-open {
+      display: flex;
+    }
+
+    .drop-box {
+      width: 100%;
+      max-width: 340px;
+      padding: 32px 20px;
+      border-radius: 30px;
+      text-align: center;
+      background: var(--glass-pill);
+      border: 2.5px dashed #0EA5E9;
+      box-shadow: var(--shadow-card);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* ---- Modals & Drawers ---- */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(15, 41, 66, 0.36);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 16px 12px max(14px, env(safe-area-inset-bottom));
+    }
+
+    .sheet-backdrop.is-open {
+      display: flex;
+    }
+
+    .sheet-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 84dvh;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(235, 248, 255, 0.95) 100%);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 24px 54px rgba(15, 41, 66, 0.26);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: sheetUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid rgba(14, 165, 233, 0.14);
+      flex-shrink: 0;
+    }
+
+    .sheet-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .sheet-body {
+      padding: 14px 18px 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-chip {
+      flex: 1;
+      min-height: 34px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(14, 165, 233, 0.2);
+      background: rgba(255, 255, 255, 0.8);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .filter-chip.is-active {
+      background: var(--glass-aqua);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .review-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 12px rgba(14, 116, 180, 0.08);
+    }
+
+    .review-thumb {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #E0F2FE;
+      flex-shrink: 0;
+    }
+
+    .review-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .review-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .review-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .flip-btn {
+      min-height: 32px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      border: none;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .flip-btn.is-delete { background: var(--glass-del); }
+    .flip-btn.is-keep { background: var(--glass-keep); }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .step-card {
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid rgba(14, 165, 233, 0.16);
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      background: var(--glass-aqua);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-card h4 {
+      margin: 0 0 3px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .note-box {
+      padding: 11px 13px;
+      border-radius: 16px;
+      background: rgba(14, 165, 233, 0.10);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    /* ---- Full-Screen Preview Lightbox ---- */
+    .preview-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+      background: rgba(8, 22, 36, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .preview-veil.is-open {
+      display: flex;
+    }
+
+    .preview-img-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0;
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 20px;
+      object-fit: contain;
+    }
+
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(92px, calc(env(safe-area-inset-bottom) + 84px));
+      z-index: 70;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: rgba(15, 41, 66, 0.9);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(-50%, 10px, 0);
+      transition: transform 180ms ease, opacity 180ms ease;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translate3d(0, 22px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .photo-card,
+      .pill-btn,
+      .action-pill,
+      .action-undo,
+      .sheet-card,
+      .toast {
+        transition-duration: 1ms !important;
+        animation-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <input id="photo-input" type="file" accept="image/*" multiple hidden />
+
+  <main class="app">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="/icon.svg" alt="SwipeClean" class="brand-icon" />
+        <span class="brand-title">SwipeClean</span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-add" type="button" class="pill-btn is-aqua" aria-label="Add Photos">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Add Photos</span>
+        </button>
+        <button id="btn-shortcuts" type="button" class="pill-btn is-icon" aria-label="iOS Shortcuts Guide" title="iOS Shortcuts Guide">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Counters -->
+    <section class="stats-strip" aria-label="Photo counts">
+      <button type="button" class="stat-pill" data-open-review="keep">
+        <span class="stat-dot keep"></span>
+        <span>Keep <strong id="cnt-keep">0</strong></span>
+      </button>
+      <button type="button" class="stat-pill" data-open-review="all">
+        <span class="stat-dot left"></span>
+        <span>Left <strong id="cnt-left">0</strong></span>
+      </button>
+      <button type="button" class="stat-pill" data-open-review="delete">
+        <span class="stat-dot del"></span>
+        <span>Delete <strong id="cnt-del">0</strong></span>
+      </button>
+    </section>
+
+    <!-- Stacked Photo Deck -->
+    <section class="deck-stage" aria-label="Photo swipe deck">
+      <div id="deck-stack" class="deck-stack"></div>
+    </section>
+
+    <!-- Direction Helper -->
+    <div class="direction-hint" aria-hidden="true">
+      <span>← Swipe Left to Keep</span>
+      <span>Swipe Right to Delete →</span>
+    </div>
+
+    <!-- Bottom Pill Controls -->
+    <footer class="controls">
+      <button id="btn-keep" type="button" class="action-pill keep" aria-label="Keep photo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        <span>Keep</span>
+      </button>
+      <button id="btn-undo" type="button" class="action-undo" aria-label="Undo last swipe" title="Undo (Z)">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      </button>
+      <button id="btn-delete" type="button" class="action-pill delete" aria-label="Delete photo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span>Delete</span>
+      </button>
+    </footer>
+  </main>
+
+  <!-- Drag & Drop Overlay -->
+  <div id="drop-veil" class="drop-veil" aria-hidden="true">
+    <div class="drop-box">Drop photos here to start swiping</div>
+  </div>
+
+  <!-- Full-Screen Preview Lightbox -->
+  <div id="preview-veil" class="preview-veil" role="dialog" aria-modal="true" aria-label="Full photo preview">
+    <div class="topbar">
+      <div style="color:#FFFFFF;min-width:0;">
+        <div id="preview-name" style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        <div id="preview-meta" style="font-size:11.5px;opacity:0.75;"></div>
+      </div>
+      <button id="btn-close-preview" type="button" class="pill-btn is-icon" aria-label="Close preview">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="preview-img-wrap" class="preview-img-wrap">
+      <img id="preview-img" class="preview-img" alt="Preview" />
+    </div>
+    <div class="controls">
+      <button id="btn-preview-keep" type="button" class="action-pill keep">Keep</button>
+      <button id="btn-preview-del" type="button" class="action-pill delete">Delete</button>
+    </div>
+  </div>
+
+  <!-- Review & Export Modal -->
+  <div id="review-modal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Review decisions">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 class="sheet-title">Review &amp; Export</h2>
+        <button id="btn-close-review" type="button" class="pill-btn is-icon" aria-label="Close review">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div class="filter-row" role="tablist">
+          <button type="button" class="filter-chip is-active" data-filter="delete">Delete (<span id="rev-del-cnt">0</span>)</button>
+          <button type="button" class="filter-chip" data-filter="keep">Keep (<span id="rev-keep-cnt">0</span>)</button>
+          <button type="button" class="filter-chip" data-filter="all">All (<span id="rev-all-cnt">0</span>)</button>
+        </div>
+
+        <div class="export-grid">
+          <button id="btn-copy-list" type="button" class="pill-btn is-aqua">Copy Delete List</button>
+          <button id="btn-open-shortcuts-from-review" type="button" class="pill-btn">iOS Shortcuts</button>
+          <button id="btn-export-csv" type="button" class="pill-btn">Export CSV</button>
+          <button id="btn-export-json" type="button" class="pill-btn">Export JSON</button>
+        </div>
+
+        <div id="review-list" class="review-list"></div>
+
+        <button id="btn-reset-session" type="button" class="pill-btn" style="color:#E11D48;">Clear Saved List</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS Shortcuts Guide Drawer -->
+  <div id="shortcuts-modal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="iOS Shortcuts Guide">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 class="sheet-title">iOS Shortcuts Guide</h2>
+        <button id="btn-close-shortcuts" type="button" class="pill-btn is-icon" aria-label="Close guide">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div class="note-box">
+          Safari keeps your Apple Photos library private and cannot delete photos directly. Copy your Delete checklist below and run a quick 3-step Apple Shortcut to clear them in seconds.
+        </div>
+
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <div>
+            <h4>Find Photos</h4>
+            <p>In Apple Shortcuts, add <strong>Get Clipboard</strong> → <strong>Split Text by New Lines</strong> → <strong>Repeat with Each</strong> → <strong>Find Photos</strong> where <em>Name is Repeat Item</em>.</p>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <div>
+            <h4>Delete Photos</h4>
+            <p>Add <strong>Delete Photos</strong> inside the loop (or after collecting matches). iOS asks once for confirmation before moving them out of your library.</p>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <div>
+            <h4>Recently Deleted</h4>
+            <p>Removed photos wait safely in <strong>Photos → Utilities → Recently Deleted</strong> for 30 days, or tap <em>Delete All</em> there to reclaim storage immediately.</p>
+          </div>
+        </div>
+
+        <button id="btn-copy-shortcut-list" type="button" class="pill-btn is-aqua" style="min-height:46px;font-size:14px;">
+          Copy Delete Checklist (<span id="sc-del-cnt">0</span>)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'swipeclean_session_v1';
+      const SWIPE_THRESHOLD = 110;
+
+      function makeDemoSvg(title, subtitle, c1, c2, accent) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}"/>
+              <stop offset="100%" stop-color="${c2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="800" fill="url(#g)"/>
+          <circle cx="455" cy="180" r="88" fill="${accent}" fill-opacity="0.35"/>
+          <circle cx="130" cy="240" r="56" fill="#FFFFFF" fill-opacity="0.22"/>
+          <path d="M0 570 Q150 430 310 540 T600 490 L600 800 L0 800 Z" fill="#0F2942" fill-opacity="0.16"/>
+          <path d="M0 640 Q210 530 410 620 T600 590 L600 800 L0 800 Z" fill="#FFFFFF" fill-opacity="0.22"/>
+          <text x="300" y="380" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="40" font-weight="800" fill="#FFFFFF">${title}</text>
+          <text x="300" y="424" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="600" fill="#FFFFFF" fill-opacity="0.88">${subtitle}</text>
+        </svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      const DEMO_DECK = [
+        { id: 'demo-1', name: 'IMG_4821_Sunset.JPG', size: 3240000, date: 'Today · 6:14 PM', isDemo: true, src: makeDemoSvg('Golden Coast', 'Sharp sunset shot', '#38BDF8', '#FB7185', '#FDE047') },
+        { id: 'demo-2', name: 'IMG_4822_Blurry.JPG', size: 2810000, date: 'Today · 6:15 PM', isDemo: true, src: makeDemoSvg('Pocket Blur', 'Accidental camera tap', '#94A3B8', '#475569', '#CBD5E1') },
+        { id: 'demo-3', name: 'IMG_4829_Latte_Copy.HEIC', size: 2150000, date: 'Yesterday · 9:40 AM', isDemo: true, src: makeDemoSvg('Morning Latte', 'Duplicate burst #2', '#F59E0B', '#D97706', '#FEF3C7') },
+        { id: 'demo-4', name: 'Screenshot_Receipt.PNG', size: 840000, date: 'Yesterday · 2:11 PM', isDemo: true, src: makeDemoSvg('Old Receipt', 'One-time screenshot', '#60A5FA', '#3B82F6', '#DBEAFE') },
+        { id: 'demo-5', name: 'IMG_4835_Beach.HEIC', size: 4120000, date: 'Mon · 4:02 PM', isDemo: true, src: makeDemoSvg('Aqua Bay', 'Keeper vacation photo', '#22D3EE', '#0284C7', '#A5F3FC') },
+        { id: 'demo-6', name: 'IMG_4836_Burst3.HEIC', size: 3890000, date: 'Mon · 4:02 PM', isDemo: true, src: makeDemoSvg('Burst Frame #3', 'Extra frame to clear', '#34D399', '#059669', '#D1FAE5') }
+      ];
+
+      let photos = [];
+      let decisions = {}; // id -> { id, name, size, date, decision: 'keep'|'delete', decidedAt, isDemo }
+      let historyStack = [];
+      let reviewFilter = 'delete';
+      let isAnimatingSwipe = false;
+      let toastTimer = null;
+
+      const $ = id => document.getElementById(id);
+
+      function formatBytes(bytes) {
+        const b = Number(bytes) || 0;
+        if (!b) return '';
+        if (b < 1024 * 1024) return `${Math.max(1, Math.round(b / 1024))} KB`;
+        return `${(b / (1024 * 1024)).toFixed(1)} MB`;
+      }
+
+      function showToast(msg) {
+        const el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('is-show'), 2100);
+      }
+
+      function saveDecisions() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ decisions, updatedAt: Date.now() }));
+        } catch (_) {}
+      }
+
+      function loadDecisions() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.decisions && typeof parsed.decisions === 'object') {
+            decisions = parsed.decisions;
+          }
+        } catch (_) {}
+      }
+
+      function getRemainingPhotos() {
+        return photos.filter(p => !decisions[p.id]);
+      }
+
+      function getDecisionEntries(type = 'all') {
+        const list = Object.values(decisions).sort((a, b) => (b.decidedAt || 0) - (a.decidedAt || 0));
+        if (type === 'all') return list;
+        return list.filter(d => d.decision === type);
+      }
+
+      function updateCounters() {
+        const keepList = getDecisionEntries('keep');
+        const delList = getDecisionEntries('delete');
+        const leftList = getRemainingPhotos();
+
+        $('cnt-keep').textContent = keepList.length;
+        $('cnt-del').textContent = delList.length;
+        $('cnt-left').textContent = leftList.length;
+        $('rev-del-cnt').textContent = delList.length;
+        $('rev-keep-cnt').textContent = keepList.length;
+        $('rev-all-cnt').textContent = keepList.length + delList.length;
+        $('sc-del-cnt').textContent = delList.length;
+
+        const hasCards = leftList.length > 0;
+        $('btn-keep').disabled = !hasCards;
+        $('btn-delete').disabled = !hasCards;
+        $('btn-undo').disabled = historyStack.length === 0;
+      }
+
+      function renderDeck() {
+        const stack = $('deck-stack');
+        const remaining = getRemainingPhotos();
+        updateCounters();
+
+        if (!remaining.length) {
+          const delCount = getDecisionEntries('delete').length;
+          stack.innerHTML = `
+            <div class="done-card">
+              <div class="done-orb">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </div>
+              <h2 class="done-title">All caught up!</h2>
+              <p class="done-sub">${delCount > 0 ? `${delCount} photo${delCount === 1 ? '' : 's'} ready to review and clear.` : 'Add more photos or replay the demo deck anytime.'}</p>
+              <div class="done-btns">
+                <button type="button" class="pill-btn is-aqua" data-inline-action="add">Add Photos</button>
+                <button type="button" class="pill-btn" data-inline-action="review">Review (${delCount})</button>
+                <button type="button" class="pill-btn" data-inline-action="demo">Demo Deck</button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const visible = remaining.slice(0, 3).reverse();
+        stack.innerHTML = '';
+
+        visible.forEach((photo, idx) => {
+          const depth = visible.length - 1 - idx; // 0 = top, 1 = middle, 2 = back
+          const card = document.createElement('article');
+          card.className = `photo-card ${depth === 0 ? 'is-top' : `depth-${depth}`}`;
+          card.dataset.id = photo.id;
+          card.innerHTML = `
+            <img class="photo-img" src="${photo.src}" alt="${photo.name}" draggable="false" />
+            <div class="stamp keep">KEEP</div>
+            <div class="stamp delete">DELETE</div>
+            <div class="card-meta">
+              <div style="min-width:0;">
+                <div class="card-name"></div>
+                <div class="card-sub"></div>
+              </div>
+              <span class="tap-hint">Tap to view</span>
+            </div>
+          `;
+          card.querySelector('.card-name').textContent = photo.name;
+          card.querySelector('.card-sub').textContent = [formatBytes(photo.size), photo.date].filter(Boolean).join(' · ');
+
+          if (depth === 0) attachDrag(card, photo);
+          stack.appendChild(card);
+        });
+      }
+
+      function attachDrag(card, photo) {
+        let startX = 0;
+        let startY = 0;
+        let dx = 0;
+        let dy = 0;
+        let dragging = false;
+        let pointerId = null;
+        const keepStamp = card.querySelector('.stamp.keep');
+        const delStamp = card.querySelector('.stamp.delete');
+
+        card.addEventListener('pointerdown', e => {
+          if (isAnimatingSwipe) return;
+          pointerId = e.pointerId;
+          card.setPointerCapture(pointerId);
+          startX = e.clientX;
+          startY = e.clientY;
+          dx = 0;
+          dy = 0;
+          dragging = true;
+          card.classList.add('is-dragging');
+        });
+
+        card.addEventListener('pointermove', e => {
+          if (!dragging || e.pointerId !== pointerId) return;
+          dx = e.clientX - startX;
+          dy = e.clientY - startY;
+          const rot = Math.max(-16, Math.min(16, dx * 0.06));
+          card.style.transform = `translate3d(${dx}px, ${dy * 0.25}px, 0) rotate(${rot}deg)`;
+
+          const ratio = Math.min(1, Math.abs(dx) / SWIPE_THRESHOLD);
+          if (dx > 12) {
+            delStamp.style.opacity = String(ratio);
+            delStamp.style.transform = `scale(${0.85 + ratio * 0.2})`;
+            keepStamp.style.opacity = '0';
+          } else if (dx < -12) {
+            keepStamp.style.opacity = String(ratio);
+            keepStamp.style.transform = `scale(${0.85 + ratio * 0.2})`;
+            delStamp.style.opacity = '0';
+          } else {
+            keepStamp.style.opacity = '0';
+            delStamp.style.opacity = '0';
+          }
+        });
+
+        const endDrag = e => {
+          if (!dragging || e.pointerId !== pointerId) return;
+          dragging = false;
+          card.classList.remove('is-dragging');
+          try { card.releasePointerCapture(pointerId); } catch (_) {}
+
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+            card.style.transform = '';
+            keepStamp.style.opacity = '0';
+            delStamp.style.opacity = '0';
+            openPreview(photo);
+            return;
+          }
+
+          if (dx > SWIPE_THRESHOLD) {
+            commitSwipe('delete', card, photo);
+          } else if (dx < -SWIPE_THRESHOLD) {
+            commitSwipe('keep', card, photo);
+          } else {
+            card.style.transform = '';
+            keepStamp.style.opacity = '0';
+            delStamp.style.opacity = '0';
+          }
+        };
+
+        card.addEventListener('pointerup', endDrag);
+        card.addEventListener('pointercancel', endDrag);
+      }
+
+      function commitSwipe(decision, cardEl = null, photoObj = null) {
+        if (isAnimatingSwipe) return;
+        const remaining = getRemainingPhotos();
+        const photo = photoObj || remaining[0];
+        if (!photo) return;
+        const card = cardEl || document.querySelector('.photo-card.is-top');
+
+        isAnimatingSwipe = true;
+        decisions[photo.id] = {
+          id: photo.id,
+          name: photo.name,
+          size: photo.size || 0,
+          date: photo.date || '',
+          decision,
+          decidedAt: Date.now(),
+          isDemo: Boolean(photo.isDemo)
+        };
+        historyStack.push(photo.id);
+        saveDecisions();
+
+        if (card) {
+          const stamp = card.querySelector(decision === 'delete' ? '.stamp.delete' : '.stamp.keep');
+          if (stamp) {
+            stamp.style.opacity = '1';
+            stamp.style.transform = 'scale(1.05)';
+          }
+          card.classList.add(decision === 'delete' ? 'fly-right' : 'fly-left');
+          setTimeout(() => {
+            isAnimatingSwipe = false;
+            renderDeck();
+          }, 260);
+        } else {
+          isAnimatingSwipe = false;
+          renderDeck();
+        }
+      }
+
+      function undoLastSwipe() {
+        if (!historyStack.length || isAnimatingSwipe) return;
+        const lastId = historyStack.pop();
+        delete decisions[lastId];
+        saveDecisions();
+        renderDeck();
+        showToast('Undid last photo');
+      }
+
+      function ingestFiles(fileList) {
+        const files = Array.from(fileList || []).filter(f => f && /^image\//i.test(f.type));
+        if (!files.length) {
+          showToast('Please choose image files');
+          return;
+        }
+        // Replace demo-only deck cleanly when user adds their own photos
+        if (photos.length && photos.every(p => p.isDemo)) {
+          photos = [];
+        }
+        const added = files.map((file, idx) => {
+          const id = `${file.name}__${file.size}__${file.lastModified}__${idx}`;
+          return {
+            id,
+            name: file.name,
+            size: file.size,
+            date: new Date(file.lastModified).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+            isDemo: false,
+            src: URL.createObjectURL(file)
+          };
+        });
+        const existingIds = new Set(photos.map(p => p.id));
+        const fresh = added.filter(p => !existingIds.has(p.id));
+        photos = [...fresh, ...photos];
+        renderDeck();
+        showToast(`Added ${fresh.length} photo${fresh.length === 1 ? '' : 's'}`);
+      }
+
+      function resetDemoDeck() {
+        DEMO_DECK.forEach(p => { delete decisions[p.id]; });
+        photos = DEMO_DECK.map(p => ({ ...p }));
+        historyStack = [];
+        saveDecisions();
+        renderDeck();
+        showToast('Demo deck ready');
+      }
+
+      /* ---- Preview Lightbox ---- */
+      let previewPhoto = null;
+      function openPreview(photo) {
+        if (!photo) return;
+        previewPhoto = photo;
+        $('preview-img').src = photo.src;
+        $('preview-name').textContent = photo.name;
+        $('preview-meta').textContent = [formatBytes(photo.size), photo.date].filter(Boolean).join(' · ');
+        $('preview-veil').classList.add('is-open');
+      }
+
+      function closePreview() {
+        previewPhoto = null;
+        $('preview-veil').classList.remove('is-open');
+      }
+
+      /* ---- Review & Export ---- */
+      function renderReviewList() {
+        const box = $('review-list');
+        const list = getDecisionEntries(reviewFilter);
+        updateCounters();
+
+        if (!list.length) {
+          box.innerHTML = `<div class="note-box" style="text-align:center;">No photos in this list yet.</div>`;
+          return;
+        }
+
+        const photoMap = new Map(photos.map(p => [p.id, p]));
+        box.innerHTML = '';
+        list.forEach(item => {
+          const src = photoMap.get(item.id)?.src || '/icon.svg';
+          const row = document.createElement('div');
+          row.className = 'review-row';
+          row.innerHTML = `
+            <img class="review-thumb" src="${src}" alt="" />
+            <div class="review-info">
+              <div class="review-name"></div>
+              <div class="review-meta"></div>
+            </div>
+            <button type="button" class="flip-btn ${item.decision === 'delete' ? 'is-delete' : 'is-keep'}"></button>
+          `;
+          row.querySelector('.review-name').textContent = item.name;
+          row.querySelector('.review-meta').textContent = [formatBytes(item.size), item.date].filter(Boolean).join(' · ') || 'Saved';
+          const btn = row.querySelector('.flip-btn');
+          btn.textContent = item.decision === 'delete' ? 'Delete ⇄' : 'Keep ⇄';
+          btn.addEventListener('click', () => {
+            decisions[item.id].decision = item.decision === 'delete' ? 'keep' : 'delete';
+            decisions[item.id].decidedAt = Date.now();
+            saveDecisions();
+            renderReviewList();
+            renderDeck();
+          });
+          box.appendChild(row);
+        });
+      }
+
+      function openReview(filter = 'delete') {
+        reviewFilter = filter;
+        document.querySelectorAll('.filter-chip').forEach(ch => {
+          ch.classList.toggle('is-active', ch.dataset.filter === reviewFilter);
+        });
+        renderReviewList();
+        $('review-modal').classList.add('is-open');
+      }
+
+      async function copyDeleteChecklist() {
+        const del = getDecisionEntries('delete');
+        if (!del.length) {
+          showToast('No photos marked for Delete yet');
+          return;
+        }
+        const text = del.map(d => d.name).join('\n');
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(`Copied ${del.length} filename${del.length === 1 ? '' : 's'}`);
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast(`Copied ${del.length} filename${del.length === 1 ? '' : 's'}`);
+        }
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+      }
+
+      function exportCsv() {
+        const del = getDecisionEntries('delete');
+        if (!del.length) return showToast('No photos marked for Delete yet');
+        const rows = [['Filename', 'SizeBytes', 'Date', 'Decision', 'DecidedAt']];
+        del.forEach(d => rows.push([
+          `"${String(d.name || '').replace(/"/g, '""')}"`,
+          d.size || 0,
+          `"${String(d.date || '').replace(/"/g, '""')}"`,
+          d.decision,
+          new Date(d.decidedAt || Date.now()).toISOString()
+        ]));
+        downloadFile('swipeclean_delete_list.csv', rows.map(r => r.join(',')).join('\n'), 'text/csv;charset=utf-8');
+        showToast('Exported CSV checklist');
+      }
+
+      function exportJson() {
+        const del = getDecisionEntries('delete');
+        if (!del.length) return showToast('No photos marked for Delete yet');
+        downloadFile('swipeclean_delete_list.json', JSON.stringify({ exportedAt: new Date().toISOString(), count: del.length, items: del }, null, 2), 'application/json');
+        showToast('Exported JSON list');
+      }
+
+      /* ---- Event Wiring ---- */
+      $('btn-add').addEventListener('click', () => $('photo-input').click());
+      $('photo-input').addEventListener('change', e => {
+        ingestFiles(e.target.files);
+        e.target.value = '';
+      });
+
+      $('btn-keep').addEventListener('click', () => commitSwipe('keep'));
+      $('btn-delete').addEventListener('click', () => commitSwipe('delete'));
+      $('btn-undo').addEventListener('click', undoLastSwipe);
+
+      document.querySelectorAll('[data-open-review]').forEach(btn => {
+        btn.addEventListener('click', () => openReview(btn.dataset.openReview));
+      });
+
+      $('deck-stack').addEventListener('click', e => {
+        const btn = e.target.closest('[data-inline-action]');
+        if (!btn) return;
+        const act = btn.dataset.inlineAction;
+        if (act === 'add') $('photo-input').click();
+        else if (act === 'review') openReview('delete');
+        else if (act === 'demo') resetDemoDeck();
+      });
+
+      $('btn-close-preview').addEventListener('click', closePreview);
+      $('preview-img-wrap').addEventListener('click', closePreview);
+      $('btn-preview-keep').addEventListener('click', () => {
+        const p = previewPhoto;
+        closePreview();
+        if (p) commitSwipe('keep', null, p);
+      });
+      $('btn-preview-del').addEventListener('click', () => {
+        const p = previewPhoto;
+        closePreview();
+        if (p) commitSwipe('delete', null, p);
+      });
+
+      $('btn-close-review').addEventListener('click', () => $('review-modal').classList.remove('is-open'));
+      $('review-modal').addEventListener('click', e => {
+        if (e.target === $('review-modal')) $('review-modal').classList.remove('is-open');
+      });
+
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          reviewFilter = chip.dataset.filter;
+          document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('is-active', c === chip));
+          renderReviewList();
+        });
+      });
+
+      $('btn-copy-list').addEventListener('click', copyDeleteChecklist);
+      $('btn-export-csv').addEventListener('click', exportCsv);
+      $('btn-export-json').addEventListener('click', exportJson);
+      $('btn-open-shortcuts-from-review').addEventListener('click', () => {
+        $('review-modal').classList.remove('is-open');
+        $('shortcuts-modal').classList.add('is-open');
+      });
+      $('btn-reset-session').addEventListener('click', () => {
+        decisions = {};
+        historyStack = [];
+        saveDecisions();
+        renderReviewList();
+        renderDeck();
+        showToast('Cleared saved list');
+      });
+
+      $('btn-shortcuts').addEventListener('click', () => {
+        updateCounters();
+        $('shortcuts-modal').classList.add('is-open');
+      });
+      $('btn-close-shortcuts').addEventListener('click', () => $('shortcuts-modal').classList.remove('is-open'));
+      $('shortcuts-modal').addEventListener('click', e => {
+        if (e.target === $('shortcuts-modal')) $('shortcuts-modal').classList.remove('is-open');
+      });
+      $('btn-copy-shortcut-list').addEventListener('click', copyDeleteChecklist);
+
+      /* ---- Window Drag & Drop ---- */
+      let dragDepth = 0;
+      window.addEventListener('dragenter', e => {
+        e.preventDefault();
+        dragDepth++;
+        $('drop-veil').classList.add('is-open');
+      });
+      window.addEventListener('dragover', e => e.preventDefault());
+      window.addEventListener('dragleave', () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) $('drop-veil').classList.remove('is-open');
+      });
+      window.addEventListener('drop', e => {
+        e.preventDefault();
+        dragDepth = 0;
+        $('drop-veil').classList.remove('is-open');
+        if (e.dataTransfer && e.dataTransfer.files) ingestFiles(e.dataTransfer.files);
+      });
+
+      /* ---- Keyboard Shortcuts (Ignored when input/select/textarea is focused) ---- */
+      window.addEventListener('keydown', e => {
+        const t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) {
+          return;
+        }
+        if (e.key === 'Escape') {
+          closePreview();
+          $('review-modal').classList.remove('is-open');
+          $('shortcuts-modal').classList.remove('is-open');
+          return;
+        }
+        if ($('review-modal').classList.contains('is-open') || $('shortcuts-modal').classList.contains('is-open')) {
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          closePreview();
+          commitSwipe('delete');
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          closePreview();
+          commitSwipe('keep');
+        } else if (e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          closePreview();
+          undoLastSwipe();
+        }
+      });
+
+      /* ---- Boot ---- */
+      loadDecisions();
+      photos = DEMO_DECK.map(p => ({ ...p }));
+      renderDeck();
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

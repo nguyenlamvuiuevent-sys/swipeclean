@@ -1,0 +1,19 @@
+{
+  "name": "SwipeClean",
+  "short_name": "SwipeClean",
+  "description": "Swipe to organize your photos cleanly on iPhone and web.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#E6F6FF",
+  "theme_color": "#38BDF8",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
