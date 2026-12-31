@@ -1053,6 +1053,7 @@
   <script>
     (() => {
       const STORAGE_KEY = 'swipeclean_session_v1';
+      const STEP_STORAGE_KEY = 'cleanmyphone_delete_step_v1';
       const SHORTCUT_URL = 'shortcuts://run-shortcut?name=SwipeClean%20Delete';
       const SWIPE_THRESHOLD = 110;
 
@@ -1381,6 +1382,30 @@
         $('preview-veil').classList.remove('is-open');
       }
 
+      function loadDeleteStep() {
+        try {
+          const raw = localStorage.getItem(STEP_STORAGE_KEY);
+          if (!raw) return 1;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.step === 2 && (Date.now() - (Number(parsed.updatedAt) || 0)) < 30 * 60 * 1000) {
+            return 2;
+          }
+        } catch (_) {}
+        return 1;
+      }
+
+      function setDeleteStep(step) {
+        batchStep = step === 2 ? 2 : 1;
+        try {
+          if (batchStep === 2) {
+            localStorage.setItem(STEP_STORAGE_KEY, JSON.stringify({ step: 2, updatedAt: Date.now() }));
+          } else {
+            localStorage.removeItem(STEP_STORAGE_KEY);
+          }
+        } catch (_) {}
+        renderBatchSheet();
+      }
+
       /* ---- Strict Sequential 2-Step Batch Cleanup Sheet ---- */
       function renderBatchSheet() {
         const delList = getDeleteEntries();
@@ -1390,7 +1415,10 @@
         const step1Btn = $('btn-batch-step1');
         const step2Btn = $('btn-batch-step2');
 
-        if (!delList.length) batchStep = 1;
+        if (!delList.length && batchStep !== 1) {
+          batchStep = 1;
+          try { localStorage.removeItem(STEP_STORAGE_KEY); } catch (_) {}
+        }
 
         step1Wrap.classList.toggle('is-hidden', batchStep !== 1);
         step2Wrap.classList.toggle('is-hidden', batchStep !== 2);
@@ -1429,7 +1457,7 @@
       }
 
       function openBatchSheet() {
-        batchStep = 1;
+        batchStep = getDeleteEntries().length > 0 ? loadDeleteStep() : 1;
         renderBatchSheet();
         $('batch-sheet').classList.add('is-open');
       }
@@ -1469,34 +1497,30 @@
           .filter(f => f instanceof File);
         const namesText = delList.map(d => d.name).join('\n');
 
+        // Persist Step 2 intent immediately in case iOS Safari reloads the tab while returning from Share Sheet
+        try {
+          localStorage.setItem(STEP_STORAGE_KEY, JSON.stringify({ step: 2, updatedAt: Date.now() }));
+        } catch (_) {}
+
         let shared = false;
-        if (navigator.share) {
-          if (realFiles.length > 0 && (!navigator.canShare || navigator.canShare({ files: realFiles }))) {
-            try {
+        try {
+          if (navigator.share) {
+            if (realFiles.length > 0 && (!navigator.canShare || navigator.canShare({ files: realFiles }))) {
               await navigator.share({ files: realFiles });
               shared = true;
-            } catch (err) {
-              if (err && err.name === 'AbortError') return;
-            }
-          }
-          if (!shared) {
-            try {
+            } else {
               await navigator.share({ title: 'Cleanmyphone — To Delete', text: namesText });
               shared = true;
-            } catch (err) {
-              if (err && err.name === 'AbortError') return;
             }
           }
+        } catch (_) {
+          // Ignore AbortError or iOS Safari Share Sheet shortcut dismissal rejection
+        } finally {
+          if (!shared) {
+            copyText(namesText);
+          }
+          setDeleteStep(2);
         }
-
-        if (!shared) {
-          await copyText(namesText);
-          showToast(`Copied ${delList.length} filename${delList.length === 1 ? '' : 's'}`);
-        }
-
-        // Unlock Step 2 strictly after Step 1 completes
-        batchStep = 2;
-        renderBatchSheet();
       }
 
       async function triggerStep2DeletePermanently() {
@@ -1504,6 +1528,7 @@
         if (!delList.length) return;
         const namesText = delList.map(d => d.name).join('\n');
         await copyText(namesText);
+        setDeleteStep(1);
 
         const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1565,10 +1590,7 @@
 
       $('btn-batch-step1').addEventListener('click', triggerStep1MoveToRecentlyDeleted);
       $('btn-batch-step2').addEventListener('click', triggerStep2DeletePermanently);
-      $('btn-batch-back').addEventListener('click', () => {
-        batchStep = 1;
-        renderBatchSheet();
-      });
+      $('btn-batch-back').addEventListener('click', () => setDeleteStep(1));
       $('btn-batch-done').addEventListener('click', () => {
         closeBatchSheet();
         if (getRemainingPhotos().length === 0) {
@@ -1637,6 +1659,11 @@
       loadDecisions();
       photos = DEMO_DECK.map(p => ({ ...p }));
       renderDeck();
+
+      // If iOS Safari reloaded while returning from Step 1 Share Sheet, keep Step 2 visible
+      if (loadDeleteStep() === 2 && getDeleteEntries().length > 0) {
+        openBatchSheet();
+      }
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         window.addEventListener('load', () => {
