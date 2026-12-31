@@ -736,6 +736,36 @@
       color: var(--ink-muted);
     }
 
+    .sheet-sub-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .sheet-mini-pill {
+      min-height: 36px;
+      padding: 0 16px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.26);
+      border: 0.75px solid rgba(255, 255, 255, 0.62);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+    }
+
+    .sheet-mini-pill:active {
+      transform: scale(0.95);
+      opacity: 0.88;
+    }
+
     .sheet-back-link {
       align-self: center;
       background: transparent;
@@ -1022,7 +1052,10 @@
         <button id="btn-batch-step1" type="button" class="sheet-btn step1">1. Move to Recently Deleted</button>
         <button id="btn-batch-step2" type="button" class="sheet-btn primary">2. Delete Permanently</button>
         <p class="sheet-tip">Tip: Add "Open App → Cleanmyphone" at the end of SwipeClean Delete to auto-return here.</p>
-        <button id="btn-batch-reset" type="button" class="sheet-back-link">Reset Batches</button>
+        <div class="sheet-sub-actions">
+          <button id="btn-batch-new" type="button" class="sheet-mini-pill">Clear &amp; Load New</button>
+          <button id="btn-batch-reset" type="button" class="sheet-back-link">Reset Batches</button>
+        </div>
       </div>
 
       <button id="btn-batch-done" type="button" class="sheet-btn secondary">Done / Keep Swiping</button>
@@ -1866,8 +1899,35 @@
         if (e.target === $('help-sheet')) $('help-sheet').classList.remove('is-open');
       });
 
+      function clearAllAndLoadNewBatch() {
+        // Cancel any in-flight thumbnail slices and revoke all blob ObjectURLs
+        thumbQueueToken++;
+        photos.forEach(p => {
+          if (p && !p.isDemo && p.src && p.src.startsWith('blob:')) {
+            try { URL.revokeObjectURL(p.src); } catch (_) {}
+          }
+        });
+        decodedSrcs.clear();
+
+        decisions = {};
+        historyStack = [];
+        batchStep = 1;
+        batchIndex = 0;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(STEP_STORAGE_KEY);
+        } catch (_) {}
+
+        photos = DEMO_DECK.map(p => ({ ...p }));
+        renderDeck();
+        closeBatchSheet();
+        // Trigger file picker synchronously inside user tap gesture for iOS Safari
+        $('photo-input').click();
+      }
+
       $('btn-batch-step1').addEventListener('click', triggerStep1MoveToRecentlyDeleted);
       $('btn-batch-step2').addEventListener('click', triggerStep2DeletePermanently);
+      $('btn-batch-new').addEventListener('click', clearAllAndLoadNewBatch);
       $('btn-batch-reset').addEventListener('click', () => setBatchProgress(1, 0));
       $('btn-batch-done').addEventListener('click', () => {
         closeBatchSheet();
