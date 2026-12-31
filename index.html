@@ -663,6 +663,45 @@
       border: 1px solid rgba(255, 255, 255, 0.28);
     }
 
+    .sheet-step-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sheet-step-wrap.is-hidden {
+      display: none;
+    }
+
+    .sheet-tip {
+      margin: 2px 4px 0;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-style: italic;
+      line-height: 1.38;
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    .sheet-back-link {
+      align-self: center;
+      background: transparent;
+      border: 0;
+      padding: 4px 10px;
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.72);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .sheet-back-link:active {
+      opacity: 0.95;
+    }
+
     /* ---- Micro Editorial Footer Credit ---- */
     .footer-credit {
       display: flex;
@@ -912,12 +951,23 @@
     </div>
   </div>
 
-  <!-- Compact Batch Cleanup Sheet (Exact 2-step order: 1. Add to To Delete -> 2. SwipeClean Delete) -->
-  <div id="batch-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Export To Delete">
+  <!-- Strict Sequential 2-Step Batch Cleanup Sheet -->
+  <div id="batch-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Cleanmyphone Cleanup">
     <div class="sheet-card">
       <div id="sheet-thumbs" class="sheet-thumbs"></div>
-      <button id="btn-batch-collect" type="button" class="sheet-btn step1">1. Add 0 to "To Delete"</button>
-      <button id="btn-batch-delete" type="button" class="sheet-btn primary">2. Run SwipeClean Delete</button>
+
+      <!-- Step 1: Visible initially (ONLY primary button shown) -->
+      <div id="batch-step-1" class="sheet-step-wrap">
+        <button id="btn-batch-step1" type="button" class="sheet-btn step1">Move to Recently Deleted</button>
+      </div>
+
+      <!-- Step 2: Unlocked ONLY after Step 1 completes -->
+      <div id="batch-step-2" class="sheet-step-wrap is-hidden">
+        <button id="btn-batch-step2" type="button" class="sheet-btn primary">Delete Permanently</button>
+        <p class="sheet-tip">Tip: Add "Open App → Cleanmyphone" at the end of SwipeClean Delete to auto-return here.</p>
+        <button id="btn-batch-back" type="button" class="sheet-back-link">Back to Step 1</button>
+      </div>
+
       <button id="btn-batch-done" type="button" class="sheet-btn secondary">Done / Keep Swiping</button>
     </div>
   </div>
@@ -933,22 +983,29 @@
         <div class="help-step">
           <span class="help-num">1</span>
           <div>
-            <h4>Run <code>Add to To Delete</code> first</h4>
-            <p>Create an album named <code>To Delete</code> in Apple Photos. Build a 2-step Shortcut: <strong>Receive Images from Share Sheet</strong> → <strong>Save Shortcut Input to</strong> <code>To Delete</code>, and enable <strong>Show in Share Sheet</strong>.</p>
+            <h4>Create the <code>To Delete</code> album</h4>
+            <p>Open the Apple <strong>Photos</strong> app and create a new album named <code>To Delete</code>.</p>
           </div>
         </div>
         <div class="help-step">
           <span class="help-num">2</span>
           <div>
-            <h4>Then run <code>SwipeClean Delete</code></h4>
-            <p>Build a 2-step Shortcut: <strong>Find All Photos</strong> (Album is <code>To Delete</code>) → <strong>Delete Photos</strong>. Everything moves safely to <strong>Recently Deleted</strong> for 30 days.</p>
+            <h4>Create Shortcut <code>Add to To Delete</code></h4>
+            <p><strong>Receive Images from Share Sheet</strong> → <strong>Save Shortcut Input to</strong> <code>To Delete</code>. Enable <strong>Show in Share Sheet</strong>.</p>
           </div>
         </div>
         <div class="help-step">
-          <span class="help-num">★</span>
+          <span class="help-num">3</span>
           <div>
-            <h4>Workflow</h4>
-            <p>Swipe left to <strong>Keep</strong> or right to <strong>Delete</strong> → tap the counter badge → run <strong>1. Add to "To Delete"</strong> first, then <strong>2. Run SwipeClean Delete</strong>.</p>
+            <h4>Create Shortcut <code>SwipeClean Delete</code></h4>
+            <p><strong>Find All Photos</strong> where Album is <code>To Delete</code> → <strong>Delete Photos</strong> → optional: <strong>Open URL</strong> pointing back to Cleanmyphone to auto-return.</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <span class="help-num">4</span>
+          <div>
+            <h4>In Cleanmyphone</h4>
+            <p>Swipe → tap <strong>Move to Recently Deleted</strong> first → then tap <strong>Delete Permanently</strong>.</p>
           </div>
         </div>
       </div>
@@ -993,6 +1050,7 @@
       let photos = [];
       let decisions = {};
       let historyStack = [];
+      let batchStep = 1;
       let isAnimatingSwipe = false;
       let lastCommitAt = 0;
       let toastTimer = null;
@@ -1264,6 +1322,7 @@
           size: file.size,
           date: new Date(file.lastModified).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
           isDemo: false,
+          file,
           src: URL.createObjectURL(file)
         }));
         const existingIds = new Set(photos.map(p => p.id));
@@ -1287,19 +1346,24 @@
         $('preview-veil').classList.remove('is-open');
       }
 
-      /* ---- Compact Batch Cleanup Sheet ---- */
+      /* ---- Strict Sequential 2-Step Batch Cleanup Sheet ---- */
       function renderBatchSheet() {
         const delList = getDeleteEntries();
         const thumbs = $('sheet-thumbs');
-        const collectBtn = $('btn-batch-collect');
-        const delBtn = $('btn-batch-delete');
+        const step1Wrap = $('batch-step-1');
+        const step2Wrap = $('batch-step-2');
+        const step1Btn = $('btn-batch-step1');
+        const step2Btn = $('btn-batch-step2');
 
-        if (collectBtn) {
-          collectBtn.textContent = `1. Add ${delList.length} to "To Delete"`;
-          collectBtn.disabled = delList.length === 0;
-        }
-        delBtn.textContent = '2. Run SwipeClean Delete';
-        delBtn.disabled = delList.length === 0;
+        if (!delList.length) batchStep = 1;
+
+        step1Wrap.classList.toggle('is-hidden', batchStep !== 1);
+        step2Wrap.classList.toggle('is-hidden', batchStep !== 2);
+
+        step1Btn.textContent = 'Move to Recently Deleted';
+        step1Btn.disabled = delList.length === 0;
+        step2Btn.textContent = 'Delete Permanently';
+        step2Btn.disabled = delList.length === 0;
 
         if (!delList.length) {
           thumbs.innerHTML = '';
@@ -1330,6 +1394,7 @@
       }
 
       function openBatchSheet() {
+        batchStep = 1;
         renderBatchSheet();
         $('batch-sheet').classList.add('is-open');
       }
@@ -1359,22 +1424,47 @@
         }
       }
 
-      async function triggerStep1CollectToDelete() {
+      async function triggerStep1MoveToRecentlyDeleted() {
         const delList = getDeleteEntries();
         if (!delList.length) return;
-        const namesText = delList.map(d => d.name).join('\n');
-        await copyText(namesText);
-        showToast(`Copied ${delList.length} — run "Add to To Delete" first`);
 
+        const photoMap = new Map(photos.map(p => [p.id, p]));
+        const realFiles = delList
+          .map(d => photoMap.get(d.id)?.file)
+          .filter(f => f instanceof File);
+        const namesText = delList.map(d => d.name).join('\n');
+
+        let shared = false;
         if (navigator.share) {
-          try {
-            await navigator.share({ title: 'Cleanmyphone — To Delete', text: namesText });
-            return;
-          } catch (_) {}
+          if (realFiles.length > 0 && (!navigator.canShare || navigator.canShare({ files: realFiles }))) {
+            try {
+              await navigator.share({ files: realFiles });
+              shared = true;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+          if (!shared) {
+            try {
+              await navigator.share({ title: 'Cleanmyphone — To Delete', text: namesText });
+              shared = true;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
         }
+
+        if (!shared) {
+          await copyText(namesText);
+          showToast(`Copied ${delList.length} filename${delList.length === 1 ? '' : 's'}`);
+        }
+
+        // Unlock Step 2 strictly after Step 1 completes
+        batchStep = 2;
+        renderBatchSheet();
       }
 
-      async function triggerBatchDeleteToShortcuts() {
+      async function triggerStep2DeletePermanently() {
         const delList = getDeleteEntries();
         if (!delList.length) return;
         const namesText = delList.map(d => d.name).join('\n');
@@ -1388,7 +1478,7 @@
           return;
         }
 
-        showToast(`Copied ${delList.length} filenames`);
+        showToast(`Copied ${delList.length} filename${delList.length === 1 ? '' : 's'}`);
         const blob = new Blob([namesText], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1438,8 +1528,12 @@
         if (e.target === $('help-sheet')) $('help-sheet').classList.remove('is-open');
       });
 
-      $('btn-batch-collect').addEventListener('click', triggerStep1CollectToDelete);
-      $('btn-batch-delete').addEventListener('click', triggerBatchDeleteToShortcuts);
+      $('btn-batch-step1').addEventListener('click', triggerStep1MoveToRecentlyDeleted);
+      $('btn-batch-step2').addEventListener('click', triggerStep2DeletePermanently);
+      $('btn-batch-back').addEventListener('click', () => {
+        batchStep = 1;
+        renderBatchSheet();
+      });
       $('btn-batch-done').addEventListener('click', () => {
         closeBatchSheet();
         if (getRemainingPhotos().length === 0) {
