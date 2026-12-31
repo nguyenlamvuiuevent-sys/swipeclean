@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cleanmyphone-pwa-v8';
+const CACHE_NAME = 'cleanmyphone-pwa-v9';
 const CORE_ASSETS = [
   '/',
   '/index.html',

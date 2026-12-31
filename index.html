@@ -10,8 +10,8 @@
   <meta name="theme-color" content="#14331C" />
   <title>Cleanmyphone</title>
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="/favicon.png?v=2" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+  <link rel="icon" type="image/png" href="/favicon.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -119,9 +119,9 @@
     }
 
     .brand-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       object-fit: cover;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.8);
       flex-shrink: 0;
@@ -242,6 +242,7 @@
       align-items: center;
       justify-content: center;
       padding: 2px 0 6px;
+      touch-action: none;
     }
 
     .deck-stack {
@@ -626,11 +627,17 @@
       transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
     }
 
+    .sheet-btn.step1 {
+      background: rgba(56, 189, 248, 0.28);
+      border: 0.75px solid rgba(186, 230, 253, 0.58);
+    }
+
     .sheet-btn.primary {
       background: rgba(244, 63, 94, 0.42);
       border: 0.75px solid rgba(254, 205, 211, 0.65);
     }
 
+    .sheet-btn.step1:disabled,
     .sheet-btn.primary:disabled {
       opacity: 0.38;
       pointer-events: none;
@@ -643,16 +650,27 @@
 
     /* ---- Subtle Bottom Credit ---- */
     .footer-credit {
-      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       font-size: 10px;
       font-weight: 600;
-      letter-spacing: 0.03em;
-      color: rgba(255, 255, 255, 0.56);
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.54);
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
       line-height: 1;
       margin: -4px 0 0;
       flex-shrink: 0;
-      pointer-events: none;
+    }
+
+    .footer-credit a {
+      color: rgba(255, 255, 255, 0.66);
+      text-decoration: none;
+    }
+
+    .footer-credit a:active {
+      opacity: 0.95;
     }
 
     /* ---- Glass Guide Sheet Steps ---- */
@@ -795,7 +813,7 @@
     <!-- Top Bar: Logo (+ subtle ?), +, Progress Badge -->
     <header class="topbar">
       <div class="brand">
-        <img src="/icon-192.png?v=2" alt="Cleanmyphone" class="brand-icon" />
+        <img src="/icon-192.png?v=3" alt="Cleanmyphone" class="brand-icon" />
         <span class="brand-title">Cleanmyphone</span>
         <button id="btn-help" type="button" class="help-mini glass" aria-label="Hướng dẫn iOS" title="Hướng dẫn">?</button>
       </div>
@@ -830,7 +848,13 @@
       </button>
     </footer>
 
-    <p class="footer-credit">Create by Lam Vu</p>
+    <p class="footer-credit">
+      <span>Create by Lam Vu</span>
+      <span aria-hidden="true">·</span>
+      <a href="https://www.tiktok.com/@huongnoichoisociall" target="_blank" rel="noopener noreferrer">TikTok</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://www.instagram.com/lamvu.06" target="_blank" rel="noopener noreferrer">IG</a>
+    </p>
   </main>
 
   <!-- Drag & Drop Overlay -->
@@ -858,16 +882,17 @@
     </div>
   </div>
 
-  <!-- Compact Batch Cleanup Sheet (Only on tapping progress badge or finishing deck) -->
+  <!-- Compact Batch Cleanup Sheet (Exact 2-step order: 1. Add to To Delete -> 2. SwipeClean Delete) -->
   <div id="batch-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Dọn lô ảnh">
     <div class="sheet-card">
       <div id="sheet-thumbs" class="sheet-thumbs"></div>
-      <button id="btn-batch-delete" type="button" class="sheet-btn primary">Xóa 0 ảnh</button>
+      <button id="btn-batch-collect" type="button" class="sheet-btn step1">1. Gom 0 ảnh vào "To Delete"</button>
+      <button id="btn-batch-delete" type="button" class="sheet-btn primary">2. Chạy SwipeClean Delete</button>
       <button id="btn-batch-done" type="button" class="sheet-btn secondary">Xong / Quẹt tiếp</button>
     </div>
   </div>
 
-  <!-- Glass iOS Setup Guide Sheet (Triggered by subtle ? button) -->
+  <!-- Glass iOS Setup Guide Sheet (Clear mandatory order: a -> b) -->
   <div id="help-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Hướng dẫn Cleanmyphone trên iOS">
     <div class="sheet-card">
       <div class="help-head">
@@ -876,31 +901,24 @@
       </div>
       <div class="help-steps">
         <div class="help-step">
-          <span class="help-num">1</span>
+          <span class="help-num">a</span>
           <div>
-            <h4>Tạo album <code>To Delete</code></h4>
-            <p>Mở ứng dụng <strong>Ảnh</strong> → tạo album mới đặt đúng tên <code>To Delete</code> (có khoảng trắng).</p>
+            <h4>Chạy <code>Add to To Delete</code> trước</h4>
+            <p>Gom các ảnh muốn bỏ vào album <code>To Delete</code> trong app <strong>Ảnh</strong> (tạo phím tắt 2 bước: <strong>Nhận đầu vào Hình ảnh từ Bảng chia sẻ</strong> → <strong>Lưu vào</strong> <code>To Delete</code>, bật <strong>Trong Bảng chia sẻ</strong>).</p>
           </div>
         </div>
         <div class="help-step">
-          <span class="help-num">2</span>
+          <span class="help-num">b</span>
           <div>
-            <h4>Tạo Phím tắt <code>Add to To Delete</code></h4>
-            <p>Tạo phím tắt 2 bước: <strong>Nhận đầu vào Hình ảnh từ Bảng chia sẻ</strong> → <strong>Lưu Đầu vào phím tắt vào</strong> <code>To Delete</code>, sau đó bật <strong>Trong Bảng chia sẻ</strong>.</p>
+            <h4>Sau đó chạy <code>SwipeClean Delete</code></h4>
+            <p>Đẩy toàn bộ ảnh trong album <code>To Delete</code> sang <strong>Đã xóa gần đây</strong> (giữ an toàn 30 ngày). Tạo phím tắt 2 bước: <strong>Tìm tất cả Ảnh</strong> (lọc Album <code>To Delete</code>) → <strong>Xóa Ảnh</strong>.</p>
           </div>
         </div>
         <div class="help-step">
-          <span class="help-num">3</span>
+          <span class="help-num">★</span>
           <div>
-            <h4>Tạo Phím tắt <code>SwipeClean Delete</code></h4>
-            <p>Tạo phím tắt 2 bước: <strong>Tìm tất cả Ảnh</strong> (lọc Album là <code>To Delete</code>) → <strong>Xóa Ảnh</strong>.</p>
-          </div>
-        </div>
-        <div class="help-step">
-          <span class="help-num">4</span>
-          <div>
-            <h4>Quẹt, gom &amp; đẩy sang Đã xóa gần đây</h4>
-            <p>Quẹt trái để giữ, quẹt phải để bỏ trên <strong>Cleanmyphone</strong> → gom ảnh cần xóa vào album <code>To Delete</code> → bấm <strong>Xóa ảnh</strong> hoặc chạy <code>SwipeClean Delete</code> để đẩy vào <strong>Đã xóa gần đây</strong> (giữ an toàn 30 ngày).</p>
+            <h4>Thứ tự chuẩn trên Cleanmyphone</h4>
+            <p>Tạo sẵn album <code>To Delete</code> → quẹt trái (giữ) / quẹt phải (bỏ) → bấm bước <strong>1. Gom vào "To Delete"</strong> trước, rồi bấm bước <strong>2. Chạy SwipeClean Delete</strong> để dọn sạch.</p>
           </div>
         </div>
       </div>
@@ -946,7 +964,22 @@
       let decisions = {};
       let historyStack = [];
       let isAnimatingSwipe = false;
+      let lastCommitAt = 0;
       let toastTimer = null;
+      const decodedSrcs = new Set();
+
+      function preloadUpcoming(list) {
+        (list || []).slice(0, 4).forEach(p => {
+          if (!p || !p.src || decodedSrcs.has(p.src)) return;
+          decodedSrcs.add(p.src);
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = p.src;
+          if (typeof img.decode === 'function') {
+            img.decode().catch(() => {});
+          }
+        });
+      }
 
       const $ = id => document.getElementById(id);
 
@@ -1023,6 +1056,7 @@
         }
 
         const visible = remaining.slice(0, 3).reverse();
+        preloadUpcoming(remaining);
         stack.innerHTML = '';
 
         visible.forEach((photo, idx) => {
@@ -1050,29 +1084,20 @@
         let startY = 0;
         let dx = 0;
         let dy = 0;
+        let lastX = 0;
+        let lastTime = 0;
+        let vx = 0;
         let dragging = false;
         let pointerId = null;
+        let rafId = 0;
         const keepStamp = card.querySelector('.stamp.keep');
         const delStamp = card.querySelector('.stamp.delete');
 
-        card.addEventListener('pointerdown', e => {
-          if (isAnimatingSwipe) return;
-          pointerId = e.pointerId;
-          card.setPointerCapture(pointerId);
-          startX = e.clientX;
-          startY = e.clientY;
-          dx = 0;
-          dy = 0;
-          dragging = true;
-          card.classList.add('is-dragging');
-        });
-
-        card.addEventListener('pointermove', e => {
-          if (!dragging || e.pointerId !== pointerId) return;
-          dx = e.clientX - startX;
-          dy = e.clientY - startY;
-          const rot = Math.max(-16, Math.min(16, dx * 0.06));
-          card.style.transform = `translate3d(${dx}px, ${dy * 0.25}px, 0) rotate(${rot}deg)`;
+        const renderFrame = () => {
+          rafId = 0;
+          if (!dragging) return;
+          const rot = Math.max(-16, Math.min(16, dx * 0.055));
+          card.style.transform = `translate3d(${dx}px, ${dy * 0.22}px, 0) rotate(${rot}deg)`;
 
           const ratio = Math.min(1, Math.abs(dx) / SWIPE_THRESHOLD);
           if (dx > 14) {
@@ -1087,11 +1112,42 @@
             keepStamp.style.opacity = '0';
             delStamp.style.opacity = '0';
           }
+        };
+
+        card.addEventListener('pointerdown', e => {
+          if (isAnimatingSwipe) return;
+          pointerId = e.pointerId;
+          card.setPointerCapture(pointerId);
+          startX = e.clientX;
+          startY = e.clientY;
+          lastX = e.clientX;
+          lastTime = performance.now();
+          dx = 0;
+          dy = 0;
+          vx = 0;
+          dragging = true;
+          card.classList.add('is-dragging');
+        });
+
+        card.addEventListener('pointermove', e => {
+          if (!dragging || e.pointerId !== pointerId) return;
+          const now = performance.now();
+          const dt = Math.max(1, now - lastTime);
+          vx = (e.clientX - lastX) / dt;
+          lastX = e.clientX;
+          lastTime = now;
+          dx = e.clientX - startX;
+          dy = e.clientY - startY;
+          if (!rafId) rafId = requestAnimationFrame(renderFrame);
         });
 
         const endDrag = e => {
           if (!dragging || e.pointerId !== pointerId) return;
           dragging = false;
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
           card.classList.remove('is-dragging');
           try { card.releasePointerCapture(pointerId); } catch (_) {}
 
@@ -1103,9 +1159,13 @@
             return;
           }
 
-          if (dx > SWIPE_THRESHOLD) {
+          // Snap / fling threshold by distance (>110px) OR velocity (>0.55 px/ms with >36px travel)
+          const flingRight = vx > 0.55 && dx > 36;
+          const flingLeft = vx < -0.55 && dx < -36;
+
+          if (dx > SWIPE_THRESHOLD || flingRight) {
             commitSwipe('delete', card, photo);
-          } else if (dx < -SWIPE_THRESHOLD) {
+          } else if (dx < -SWIPE_THRESHOLD || flingLeft) {
             commitSwipe('keep', card, photo);
           } else {
             card.style.transform = '';
@@ -1119,13 +1179,15 @@
       }
 
       function commitSwipe(decision, cardEl = null, photoObj = null) {
-        if (isAnimatingSwipe) return;
+        const now = performance.now();
+        if (isAnimatingSwipe || now - lastCommitAt < 240) return;
         const remaining = getRemainingPhotos();
         const photo = photoObj || remaining[0];
         if (!photo) return;
         const card = cardEl || document.querySelector('.photo-card.is-top');
 
         isAnimatingSwipe = true;
+        lastCommitAt = now;
         decisions[photo.id] = {
           id: photo.id,
           name: photo.name,
@@ -1204,9 +1266,14 @@
       function renderBatchSheet() {
         const delList = getDeleteEntries();
         const thumbs = $('sheet-thumbs');
+        const collectBtn = $('btn-batch-collect');
         const delBtn = $('btn-batch-delete');
 
-        delBtn.textContent = `Xóa ${delList.length} ảnh`;
+        if (collectBtn) {
+          collectBtn.textContent = `1. Gom ${delList.length} ảnh vào "To Delete"`;
+          collectBtn.disabled = delList.length === 0;
+        }
+        delBtn.textContent = `2. Chạy SwipeClean Delete`;
         delBtn.disabled = delList.length === 0;
 
         if (!delList.length) {
@@ -1224,7 +1291,7 @@
           btn.className = 'thumb-item';
           btn.title = item.name;
           btn.setAttribute('aria-label', `Giữ lại ${item.name}`);
-          const src = photoMap.get(item.id)?.src || '/icon-192.png?v=2';
+          const src = photoMap.get(item.id)?.src || '/icon-192.png?v=3';
           btn.innerHTML = `<img src="${src}" alt="" /><span class="thumb-x">×</span>`;
           btn.addEventListener('click', () => {
             decisions[item.id].decision = 'keep';
@@ -1267,12 +1334,26 @@
         }
       }
 
+      async function triggerStep1CollectToDelete() {
+        const delList = getDeleteEntries();
+        if (!delList.length) return;
+        const namesText = delList.map(d => d.name).join('\n');
+        await copyText(namesText);
+        showToast(`Đã chép ${delList.length} tên ảnh — chạy "Add to To Delete" trước nhé!`);
+
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'Cleanmyphone — To Delete', text: namesText });
+            return;
+          } catch (_) {}
+        }
+      }
+
       async function triggerBatchDeleteToShortcuts() {
         const delList = getDeleteEntries();
         if (!delList.length) return;
         const namesText = delList.map(d => d.name).join('\n');
         await copyText(namesText);
-        showToast(`Đã chép ${delList.length} ảnh`);
 
         const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1282,13 +1363,7 @@
           return;
         }
 
-        // Desktop / non-iOS fallback: Web Share or JSON export
-        if (navigator.share) {
-          try {
-            await navigator.share({ title: 'Cleanmyphone', text: namesText });
-            return;
-          } catch (_) {}
-        }
+        showToast(`Đã chép ${delList.length} ảnh`);
         const blob = new Blob([namesText], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1338,6 +1413,7 @@
         if (e.target === $('help-sheet')) $('help-sheet').classList.remove('is-open');
       });
 
+      $('btn-batch-collect').addEventListener('click', triggerStep1CollectToDelete);
       $('btn-batch-delete').addEventListener('click', triggerBatchDeleteToShortcuts);
       $('btn-batch-done').addEventListener('click', () => {
         closeBatchSheet();
