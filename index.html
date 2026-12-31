@@ -27,9 +27,7 @@
         0 6px 20px rgba(15, 58, 96, 0.08),
         inset 0 1px 0 rgba(255, 255, 255, 0.65),
         inset 0 0 0 0.5px rgba(15, 58, 96, 0.07);
-      --card-shadow:
-        0 22px 48px rgba(15, 58, 96, 0.16),
-        0 4px 14px rgba(15, 58, 96, 0.07);
+      --card-shadow: 0 16px 32px rgba(15, 58, 96, 0.14);
     }
 
     * {
@@ -67,6 +65,7 @@
       background-size: cover;
       background-position: center center;
       background-repeat: no-repeat;
+      transform: translate3d(0, 0, 0);
       pointer-events: none;
     }
 
@@ -190,7 +189,6 @@
       cursor: pointer;
       touch-action: manipulation;
       transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
-      will-change: transform, opacity;
     }
 
     .progress-badge {
@@ -211,7 +209,6 @@
       cursor: pointer;
       touch-action: manipulation;
       transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
-      will-change: transform, opacity;
     }
 
     .del-dot {
@@ -279,8 +276,6 @@
       border: 0.75px solid rgba(255, 255, 255, 0.56);
       box-shadow: var(--card-shadow);
       transform-origin: 50% 85%;
-      transform: translate3d(0, 0, 0);
-      will-change: transform, opacity;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       contain: layout paint style;
@@ -296,8 +291,14 @@
       inset: 0;
       pointer-events: none;
       border-radius: 29px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 16%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 14%);
+    }
+
+    .photo-card.is-top,
+    .photo-card.depth-1,
+    .photo-card.depth-2,
+    .photo-card.is-exiting {
+      will-change: transform, opacity;
     }
 
     .photo-card.depth-1 {
@@ -356,7 +357,6 @@
       z-index: 2;
       pointer-events: none;
       opacity: 0;
-      will-change: opacity;
     }
 
     .card-tint.keep {
@@ -375,7 +375,7 @@
       pointer-events: none;
     }
 
-    /* ---- Swipe Stamps (Only visible while dragging) ---- */
+    /* ---- Swipe Stamps (GPU-only, zero backdrop-filter during drag/exit) ---- */
     .stamp {
       position: absolute;
       top: 22px;
@@ -387,24 +387,21 @@
       font-weight: 400;
       letter-spacing: 0.16em;
       color: #FFFFFF;
-      border: 0.75px solid rgba(255, 255, 255, 0.65);
-      backdrop-filter: blur(10px) saturate(130%);
-      -webkit-backdrop-filter: blur(10px) saturate(130%);
-      box-shadow: 0 8px 20px rgba(15, 58, 96, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.52);
+      border: 0.75px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 6px 14px rgba(15, 58, 96, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.48);
       opacity: 0;
-      transform: scale(0.84);
+      transform: scale3d(0.84, 0.84, 1);
       pointer-events: none;
-      will-change: transform, opacity;
     }
 
     .stamp.keep {
       right: 18px;
-      background: rgba(14, 165, 233, 0.44);
+      background: rgba(14, 165, 233, 0.84);
     }
 
     .stamp.delete {
       left: 18px;
-      background: rgba(225, 29, 72, 0.44);
+      background: rgba(225, 29, 72, 0.84);
     }
 
     /* ---- Empty Deck Placeholder (Soft White & Pale Sky-Blue Frosted Palette) ---- */
@@ -477,7 +474,6 @@
       cursor: pointer;
       touch-action: manipulation;
       transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
-      will-change: transform, opacity;
     }
 
     .ctrl-btn.keep {
@@ -505,23 +501,20 @@
       align-items: center;
       justify-content: center;
       color: var(--ink);
-      background: rgba(255, 255, 255, 0.14);
-      border: 0.75px solid rgba(255, 255, 255, 0.52);
+      background: rgba(255, 255, 255, 0.20);
+      border: 0.75px solid rgba(255, 255, 255, 0.56);
       box-shadow: var(--droplet-shadow);
-      backdrop-filter: blur(8px) saturate(125%);
-      -webkit-backdrop-filter: blur(8px) saturate(125%);
       cursor: pointer;
       touch-action: manipulation;
       opacity: 0;
-      transform: scale(0.9);
+      transform: scale3d(0.9, 0.9, 1);
       pointer-events: none;
-      transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
+      transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms ease;
     }
 
     .undo-mini.is-visible {
-      opacity: 0.78;
-      transform: scale(1);
+      opacity: 0.84;
+      transform: scale3d(1, 1, 1);
       pointer-events: auto;
     }
 
@@ -908,7 +901,7 @@
       color: var(--ink);
     }
 
-    /* ---- Toast ---- */
+    /* ---- Toast (No backdrop-filter while animating) ---- */
     .toast {
       position: fixed;
       left: 50%;
@@ -916,10 +909,8 @@
       z-index: 70;
       padding: 8px 18px;
       border-radius: 9999px;
-      background: rgba(13, 37, 63, 0.78);
+      background: rgba(13, 37, 63, 0.86);
       border: 0.75px solid rgba(255, 255, 255, 0.42);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       color: #FFFFFF;
       font-family: var(--font-serif);
       font-size: 14px;
@@ -1161,17 +1152,18 @@
       let historyStack = [];
       let batchStep = 1;
       let batchIndex = 0;
-      let isAnimatingSwipe = false;
+      let isUserDragging = false;
       let lastCommitAt = 0;
       let toastTimer = null;
       let thumbQueueToken = 0;
+      let sharedThumbCanvas = null;
       const decodedSrcs = new Set();
       const cardNodesById = new Map();
 
       const $ = id => document.getElementById(id);
 
       function preDecodeSrc(src) {
-        if (!src || decodedSrcs.has(src)) return;
+        if (!src || src === PLACEHOLDER_THUMB || decodedSrcs.has(src)) return;
         decodedSrcs.add(src);
         const img = new Image();
         img.decoding = 'async';
@@ -1183,7 +1175,7 @@
 
       function preloadUpcoming(list) {
         (list || []).slice(0, 4).forEach(p => {
-          if (p && p.src) preDecodeSrc(p.src);
+          if (p && p.src && p.src !== PLACEHOLDER_THUMB) preDecodeSrc(p.src);
         });
       }
 
@@ -1198,10 +1190,13 @@
           if (undoSet.has(id)) return;
           const dec = decisions[id];
           const p = photoMap.get(id);
-          if (dec && dec.decision === 'keep' && p && !p.isDemo && p.src && p.src.startsWith('blob:')) {
-            toRevoke.push(p.src);
-            decodedSrcs.delete(p.src);
-            p.src = '';
+          if (dec && dec.decision === 'keep' && p && !p.isDemo) {
+            if (p.src && p.src.startsWith('blob:')) {
+              toRevoke.push(p.src);
+              decodedSrcs.delete(p.src);
+              p.src = '';
+            }
+            p.file = null;
           }
         });
         if (toRevoke.length) {
@@ -1276,6 +1271,13 @@
           <div class="stamp keep" aria-hidden="true">KEEP</div>
           <div class="stamp delete" aria-hidden="true">DELETE</div>
         `;
+        card._refs = {
+          img: card.querySelector('.photo-img'),
+          keepStamp: card.querySelector('.stamp.keep'),
+          delStamp: card.querySelector('.stamp.delete'),
+          keepTint: card.querySelector('.card-tint.keep'),
+          delTint: card.querySelector('.card-tint.delete')
+        };
         attachDrag(card, photo);
         cardNodesById.set(photo.id, card);
         return card;
@@ -1338,25 +1340,34 @@
             stack.appendChild(card);
           } else {
             // Promote in-place: keep <img> GPU texture hot, only flip classes & clear drag inline overrides
-            const img = card.querySelector('.photo-img');
-            if (img) {
-              img.decoding = depth <= 1 ? 'sync' : 'async';
-              if (photo.src && img.getAttribute('src') !== photo.src) {
-                img.setAttribute('src', photo.src);
+            const refs = card._refs;
+            if (refs && refs.img) {
+              refs.img.decoding = depth <= 1 ? 'sync' : 'async';
+              if (photo.src && refs.img.getAttribute('src') !== photo.src) {
+                refs.img.setAttribute('src', photo.src);
               }
             }
+            const wasSyncing = card.classList.contains('is-syncing-depth');
             card.classList.remove('is-top', 'depth-1', 'depth-2', 'is-syncing-depth', 'is-dragging', 'fly-left', 'fly-right');
             card.classList.add(depth === 0 ? 'is-top' : `depth-${depth}`);
-            card.style.transform = '';
-            card.style.opacity = '';
-            const ks = card.querySelector('.stamp.keep');
-            const ds = card.querySelector('.stamp.delete');
-            const kt = card.querySelector('.card-tint.keep');
-            const dt = card.querySelector('.card-tint.delete');
-            if (ks) ks.style.opacity = '0';
-            if (ds) ds.style.opacity = '0';
-            if (kt) kt.style.opacity = '0';
-            if (dt) dt.style.opacity = '0';
+            if (wasSyncing) {
+              // Glide smoothly from drag-interpolated inline transform to final slot on next frame
+              requestAnimationFrame(() => {
+                if (!card.classList.contains('is-dragging') && !card.classList.contains('is-exiting')) {
+                  card.style.transform = '';
+                  card.style.opacity = '';
+                }
+              });
+            } else {
+              card.style.transform = '';
+              card.style.opacity = '';
+            }
+            if (refs) {
+              refs.keepStamp.style.opacity = '0';
+              refs.delStamp.style.opacity = '0';
+              refs.keepTint.style.opacity = '0';
+              refs.delTint.style.opacity = '0';
+            }
           }
         });
       }
@@ -1375,10 +1386,8 @@
         let rafId = 0;
         let cardD1 = null;
         let cardD2 = null;
-        const keepStamp = card.querySelector('.stamp.keep');
-        const delStamp = card.querySelector('.stamp.delete');
-        const keepTint = card.querySelector('.card-tint.keep');
-        const delTint = card.querySelector('.card-tint.delete');
+        let activeSide = 0; // -1 keep, 0 neutral, 1 delete
+        const { keepStamp, delStamp, keepTint, delTint } = card._refs;
 
         const resetBehindCards = () => {
           if (cardD1 && !cardD1.classList.contains('is-top')) {
@@ -1402,22 +1411,31 @@
 
           const ratio = Math.min(1, Math.abs(dx) / threshold);
           if (dx > 12) {
+            const s = (0.86 + ratio * 0.16).toFixed(3);
             delStamp.style.opacity = String(ratio);
-            delStamp.style.transform = `scale(${0.86 + ratio * 0.16})`;
+            delStamp.style.transform = `scale3d(${s}, ${s}, 1)`;
             delTint.style.opacity = String(ratio * 0.9);
-            keepStamp.style.opacity = '0';
-            keepTint.style.opacity = '0';
+            if (activeSide !== 1) {
+              keepStamp.style.opacity = '0';
+              keepTint.style.opacity = '0';
+              activeSide = 1;
+            }
           } else if (dx < -12) {
+            const s = (0.86 + ratio * 0.16).toFixed(3);
             keepStamp.style.opacity = String(ratio);
-            keepStamp.style.transform = `scale(${0.86 + ratio * 0.16})`;
+            keepStamp.style.transform = `scale3d(${s}, ${s}, 1)`;
             keepTint.style.opacity = String(ratio * 0.9);
-            delStamp.style.opacity = '0';
-            delTint.style.opacity = '0';
-          } else {
+            if (activeSide !== -1) {
+              delStamp.style.opacity = '0';
+              delTint.style.opacity = '0';
+              activeSide = -1;
+            }
+          } else if (activeSide !== 0) {
             keepStamp.style.opacity = '0';
             delStamp.style.opacity = '0';
             keepTint.style.opacity = '0';
             delTint.style.opacity = '0';
+            activeSide = 0;
           }
 
           // Smooth GPU-only scale3d + translate3d interpolation for next 2 stacked cards
@@ -1452,7 +1470,9 @@
           dx = 0;
           dy = 0;
           vx = 0;
+          activeSide = 0;
           dragging = true;
+          isUserDragging = true;
           card.classList.add('is-dragging');
         });
 
@@ -1472,6 +1492,7 @@
         const endDrag = e => {
           if (!dragging || e.pointerId !== pointerId) return;
           dragging = false;
+          isUserDragging = false;
           if (rafId) {
             cancelAnimationFrame(rafId);
             rafId = 0;
@@ -1539,11 +1560,12 @@
           cardNodesById.delete(photo.id);
           card.classList.remove('is-top', 'is-dragging', 'depth-1', 'depth-2');
           card.classList.add('is-exiting');
-          const stamp = card.querySelector(decision === 'delete' ? '.stamp.delete' : '.stamp.keep');
-          const tint = card.querySelector(decision === 'delete' ? '.card-tint.delete' : '.card-tint.keep');
+          const refs = card._refs;
+          const stamp = refs ? (decision === 'delete' ? refs.delStamp : refs.keepStamp) : null;
+          const tint = refs ? (decision === 'delete' ? refs.delTint : refs.keepTint) : null;
           if (stamp) {
             stamp.style.opacity = '1';
-            stamp.style.transform = 'scale(1.04)';
+            stamp.style.transform = 'scale3d(1.04, 1.04, 1)';
           }
           if (tint) tint.style.opacity = '0.9';
           card.classList.add(decision === 'delete' ? 'fly-right' : 'fly-left');
@@ -1570,6 +1592,22 @@
         renderDeck();
       }
 
+      function getSharedThumbCanvas(w, h) {
+        if (!sharedThumbCanvas) {
+          sharedThumbCanvas = document.createElement('canvas');
+        }
+        sharedThumbCanvas.width = w;
+        sharedThumbCanvas.height = h;
+        return sharedThumbCanvas;
+      }
+
+      function releaseSharedThumbCanvas() {
+        if (sharedThumbCanvas) {
+          sharedThumbCanvas.width = 0;
+          sharedThumbCanvas.height = 0;
+        }
+      }
+
       async function createThumbnailUrl(file) {
         try {
           if (typeof createImageBitmap === 'function') {
@@ -1578,9 +1616,7 @@
               const scale = Math.min(1, THUMB_MAX_EDGE / Math.max(bitmap.width || 1, bitmap.height || 1));
               const w = Math.max(1, Math.round(bitmap.width * scale));
               const h = Math.max(1, Math.round(bitmap.height * scale));
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
+              const canvas = getSharedThumbCanvas(w, h);
               const ctx = canvas.getContext('2d', { alpha: false });
               ctx.drawImage(bitmap, 0, 0, w, h);
               const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', THUMB_QUALITY));
@@ -1603,9 +1639,7 @@
           const nw = img.naturalWidth || 1;
           const nh = img.naturalHeight || 1;
           const scale = Math.min(1, THUMB_MAX_EDGE / Math.max(nw, nh));
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.max(1, Math.round(nw * scale));
-          canvas.height = Math.max(1, Math.round(nh * scale));
+          const canvas = getSharedThumbCanvas(Math.max(1, Math.round(nw * scale)), Math.max(1, Math.round(nh * scale)));
           const ctx = canvas.getContext('2d', { alpha: false });
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', THUMB_QUALITY));
@@ -1620,24 +1654,29 @@
 
       function scheduleNextSlice(fn) {
         if (typeof requestIdleCallback === 'function') {
-          requestIdleCallback(fn, { timeout: 60 });
+          requestIdleCallback(fn, { timeout: 80 });
         } else {
-          setTimeout(fn, 16);
+          setTimeout(fn, 24);
         }
       }
 
       async function processThumbnailsInSlices(items, token) {
-        const SLICE_SIZE = 2;
         let idx = 0;
 
         const runSlice = async () => {
-          if (token !== thumbQueueToken || idx >= items.length) return;
-          const end = Math.min(items.length, idx + SLICE_SIZE);
-          const slice = items.slice(idx, end);
-          idx = end;
+          if (token !== thumbQueueToken) return;
+          if (idx >= items.length) {
+            releaseSharedThumbCanvas();
+            return;
+          }
+          // Yield immediately if user is mid-swipe so drag gets 100% of main thread & GPU
+          if (isUserDragging) {
+            setTimeout(runSlice, 48);
+            return;
+          }
 
-          await Promise.all(slice.map(async item => {
-            if (token !== thumbQueueToken || item.thumbReady || !item.file) return;
+          const item = items[idx++];
+          if (item && !item.thumbReady && item.file) {
             const thumbUrl = await createThumbnailUrl(item.file);
             if (token !== thumbQueueToken) {
               if (thumbUrl && thumbUrl.startsWith('blob:')) URL.revokeObjectURL(thumbUrl);
@@ -1648,14 +1687,18 @@
             preDecodeSrc(thumbUrl);
             // Patch any currently mounted card image in-place without re-rendering the whole deck
             const mountedCard = cardNodesById.get(item.id);
-            const mounted = mountedCard ? mountedCard.querySelector('.photo-img') : null;
+            const mounted = mountedCard && mountedCard._refs ? mountedCard._refs.img : null;
             if (mounted && mounted.getAttribute('src') !== thumbUrl) {
               mounted.setAttribute('src', thumbUrl);
             }
-          }));
+          }
 
-          if (token === thumbQueueToken && idx < items.length) {
-            scheduleNextSlice(runSlice);
+          if (token === thumbQueueToken) {
+            if (idx < items.length) {
+              scheduleNextSlice(runSlice);
+            } else {
+              releaseSharedThumbCanvas();
+            }
           }
         };
 
@@ -1688,12 +1731,14 @@
         if (!fresh.length) return;
         photos = [...fresh, ...photos];
 
-        // Decode the first 2 thumbnails immediately so the top card renders crisp right away
+        // Decode the first 2 thumbnails sequentially using shared canvas so top card renders crisp right away
         const immediate = fresh.slice(0, 2);
-        await Promise.all(immediate.map(async item => {
+        for (const item of immediate) {
           item.src = await createThumbnailUrl(item.file);
           item.thumbReady = true;
-        }));
+          preDecodeSrc(item.src);
+        }
+        if (fresh.length <= 2) releaseSharedThumbCanvas();
 
         renderDeck();
         showToast(`+${fresh.length} photo${fresh.length === 1 ? '' : 's'}`);
@@ -1774,7 +1819,7 @@
         };
       }
 
-      /* ---- Numbered 2-Step Batch Cleanup Sheet (Both buttons always visible, 25-Photo Chunking) ---- */
+      /* ---- Numbered 2-Step Batch Cleanup Sheet (Both buttons always visible, 10-Photo Chunking) ---- */
       function renderBatchSheet() {
         const delList = getDeleteEntries();
         const thumbs = $('sheet-thumbs');
@@ -1985,8 +2030,9 @@
       });
 
       function clearAllAndLoadNewBatch() {
-        // Cancel any in-flight thumbnail slices and clear persistent card DOM pool
+        // Cancel any in-flight thumbnail slices, release shared canvas, and clear persistent card DOM pool
         thumbQueueToken++;
+        releaseSharedThumbCanvas();
         for (const node of cardNodesById.values()) {
           node.remove();
         }
