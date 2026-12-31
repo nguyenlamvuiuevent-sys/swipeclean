@@ -1084,6 +1084,12 @@
       const SHORTCUT_URL = 'shortcuts://run-shortcut?name=SwipeClean%20Delete';
       const COMMIT_LOCK_MS = 140;
       const MAX_UNDO_HISTORY = 20;
+      const BATCH_SIZE = 25;
+      const THUMB_MAX_EDGE = 900;
+      const THUMB_QUALITY = 0.78;
+      const PLACEHOLDER_THUMB = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#C7E7FF"/></linearGradient></defs><rect width="600" height="800" fill="url(#g)"/></svg>'
+      );
 
       function makeDemoSvg(c1, c2, accent) {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
@@ -1115,9 +1121,11 @@
       let decisions = {};
       let historyStack = [];
       let batchStep = 1;
+      let batchIndex = 0;
       let isAnimatingSwipe = false;
       let lastCommitAt = 0;
       let toastTimer = null;
+      let thumbQueueToken = 0;
       const decodedSrcs = new Set();
 
       const $ = id => document.getElementById(id);
@@ -1452,24 +1460,138 @@
         renderDeck();
       }
 
-      function ingestFiles(fileList) {
+      async function createThumbnailUrl(file) {
+        try {
+          if (typeof createImageBitmap === 'function') {
+            const bitmap = await createImageBitmap(file);
+            try {
+              const scale = Math.min(1, THUMB_MAX_EDGE / Math.max(bitmap.width || 1, bitmap.height || 1));
+              const w = Math.max(1, Math.round(bitmap.width * scale));
+              const h = Math.max(1, Math.round(bitmap.height * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d', { alpha: false });
+              ctx.drawImage(bitmap, 0, 0, w, h);
+              const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', THUMB_QUALITY));
+              if (blob) return URL.createObjectURL(blob);
+            } finally {
+              if (typeof bitmap.close === 'function') bitmap.close();
+            }
+          }
+        } catch (_) {}
+
+        // Fallback via Image + Canvas (revokes raw full-res ObjectURL immediately)
+        const rawUrl = URL.createObjectURL(file);
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = reject;
+            el.src = rawUrl;
+          });
+          const nw = img.naturalWidth || 1;
+          const nh = img.naturalHeight || 1;
+          const scale = Math.min(1, THUMB_MAX_EDGE / Math.max(nw, nh));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(nw * scale));
+          canvas.height = Math.max(1, Math.round(nh * scale));
+          const ctx = canvas.getContext('2d', { alpha: false });
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', THUMB_QUALITY));
+          URL.revokeObjectURL(rawUrl);
+          if (blob) return URL.createObjectURL(blob);
+        } catch (_) {
+          // If canvas fails (e.g. unsupported codec), return raw URL safely
+          return rawUrl;
+        }
+        return rawUrl;
+      }
+
+      function scheduleNextSlice(fn) {
+        if (typeof requestIdleCallback === 'function') {
+          requestIdleCallback(fn, { timeout: 60 });
+        } else {
+          setTimeout(fn, 16);
+        }
+      }
+
+      async function processThumbnailsInSlices(items, token) {
+        const SLICE_SIZE = 2;
+        let idx = 0;
+
+        const runSlice = async () => {
+          if (token !== thumbQueueToken || idx >= items.length) return;
+          const end = Math.min(items.length, idx + SLICE_SIZE);
+          const slice = items.slice(idx, end);
+          idx = end;
+
+          await Promise.all(slice.map(async item => {
+            if (token !== thumbQueueToken || item.thumbReady || !item.file) return;
+            const thumbUrl = await createThumbnailUrl(item.file);
+            if (token !== thumbQueueToken) {
+              if (thumbUrl && thumbUrl.startsWith('blob:')) URL.revokeObjectURL(thumbUrl);
+              return;
+            }
+            item.src = thumbUrl;
+            item.thumbReady = true;
+            // Patch any currently mounted card image in-place without re-rendering the whole deck
+            const mounted = document.querySelector(`.photo-card[data-id="${CSS.escape(item.id)}"] .photo-img`);
+            if (mounted && mounted.getAttribute('src') !== thumbUrl) {
+              mounted.setAttribute('src', thumbUrl);
+            }
+          }));
+
+          if (token === thumbQueueToken && idx < items.length) {
+            scheduleNextSlice(runSlice);
+          }
+        };
+
+        await runSlice();
+      }
+
+      async function ingestFiles(fileList) {
         const files = Array.from(fileList || []).filter(f => f && /^image\//i.test(f.type));
         if (!files.length) return;
         if (photos.length && photos.every(p => p.isDemo)) photos = [];
-        const added = files.map((file, idx) => ({
-          id: `${file.name}__${file.size}__${file.lastModified}__${idx}`,
-          name: file.name,
-          size: file.size,
-          date: new Date(file.lastModified).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
-          isDemo: false,
-          file,
-          src: URL.createObjectURL(file)
-        }));
         const existingIds = new Set(photos.map(p => p.id));
-        const fresh = added.filter(p => !existingIds.has(p.id));
+        const fresh = [];
+
+        files.forEach((file, idx) => {
+          const id = `${file.name}__${file.size}__${file.lastModified}__${idx}`;
+          if (existingIds.has(id)) return;
+          existingIds.add(id);
+          fresh.push({
+            id,
+            name: file.name,
+            size: file.size,
+            date: new Date(file.lastModified).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+            isDemo: false,
+            file,
+            thumbReady: false,
+            src: PLACEHOLDER_THUMB
+          });
+        });
+
+        if (!fresh.length) return;
         photos = [...fresh, ...photos];
+
+        // Decode the first 2 thumbnails immediately so the top card renders crisp right away
+        const immediate = fresh.slice(0, 2);
+        await Promise.all(immediate.map(async item => {
+          item.src = await createThumbnailUrl(item.file);
+          item.thumbReady = true;
+        }));
+
         renderDeck();
         showToast(`+${fresh.length} photo${fresh.length === 1 ? '' : 's'}`);
+
+        // Generate remaining lightweight thumbnails asynchronously in non-blocking slices
+        const rest = fresh.slice(2);
+        if (rest.length) {
+          const token = ++thumbQueueToken;
+          scheduleNextSlice(() => processThumbnailsInSlices(rest, token));
+        }
       }
 
       /* ---- Full-Screen Preview ---- */
@@ -1486,31 +1608,59 @@
         $('preview-veil').classList.remove('is-open');
       }
 
-      function loadDeleteStep() {
+      function loadBatchProgress() {
         try {
           const raw = localStorage.getItem(STEP_STORAGE_KEY);
-          if (!raw) return 1;
+          if (!raw) return { step: 1, batchIndex: 0 };
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.step === 2 && (Date.now() - (Number(parsed.updatedAt) || 0)) < 30 * 60 * 1000) {
-            return 2;
+          if (parsed && (Date.now() - (Number(parsed.updatedAt) || 0)) < 30 * 60 * 1000) {
+            return {
+              step: parsed.step === 2 ? 2 : 1,
+              batchIndex: Math.max(0, Math.floor(Number(parsed.batchIndex) || 0))
+            };
           }
         } catch (_) {}
-        return 1;
+        return { step: 1, batchIndex: 0 };
       }
 
-      function setDeleteStep(step) {
-        batchStep = step === 2 ? 2 : 1;
+      function persistBatchProgress(step, idx) {
         try {
-          if (batchStep === 2) {
-            localStorage.setItem(STEP_STORAGE_KEY, JSON.stringify({ step: 2, updatedAt: Date.now() }));
-          } else {
+          if (step === 1 && idx === 0) {
             localStorage.removeItem(STEP_STORAGE_KEY);
+          } else {
+            localStorage.setItem(STEP_STORAGE_KEY, JSON.stringify({
+              step: step === 2 ? 2 : 1,
+              batchIndex: Math.max(0, Math.floor(Number(idx) || 0)),
+              updatedAt: Date.now()
+            }));
           }
         } catch (_) {}
+      }
+
+      function setBatchProgress(step, idx = 0) {
+        batchStep = step === 2 ? 2 : 1;
+        batchIndex = Math.max(0, Math.floor(Number(idx) || 0));
+        persistBatchProgress(batchStep, batchIndex);
         renderBatchSheet();
       }
 
-      /* ---- Strict Sequential 2-Step Batch Cleanup Sheet ---- */
+      function getBatchMeta(delList) {
+        const total = delList.length;
+        const totalBatches = Math.max(1, Math.ceil(total / BATCH_SIZE));
+        const safeIdx = Math.min(batchIndex, totalBatches - 1);
+        const start = safeIdx * BATCH_SIZE;
+        const end = Math.min(total, start + BATCH_SIZE);
+        return {
+          total,
+          totalBatches,
+          batchIndex: safeIdx,
+          start,
+          end,
+          currentSlice: delList.slice(start, end)
+        };
+      }
+
+      /* ---- Strict Sequential 2-Step Batch Cleanup Sheet (Auto 25-Photo Chunking) ---- */
       function renderBatchSheet() {
         const delList = getDeleteEntries();
         const thumbs = $('sheet-thumbs');
@@ -1519,15 +1669,26 @@
         const step1Btn = $('btn-batch-step1');
         const step2Btn = $('btn-batch-step2');
 
-        if (!delList.length && batchStep !== 1) {
+        if (!delList.length && (batchStep !== 1 || batchIndex !== 0)) {
           batchStep = 1;
-          try { localStorage.removeItem(STEP_STORAGE_KEY); } catch (_) {}
+          batchIndex = 0;
+          persistBatchProgress(1, 0);
         }
+
+        const meta = getBatchMeta(delList);
+        batchIndex = meta.batchIndex;
 
         step1Wrap.classList.toggle('is-hidden', batchStep !== 1);
         step2Wrap.classList.toggle('is-hidden', batchStep !== 2);
 
-        step1Btn.textContent = 'Move to Recently Deleted';
+        if (meta.totalBatches <= 1) {
+          step1Btn.textContent = 'Move to Recently Deleted';
+        } else if (meta.batchIndex === 0) {
+          step1Btn.textContent = `Move to Recently Deleted (1/${meta.totalBatches})`;
+        } else {
+          const n = meta.currentSlice.length;
+          step1Btn.textContent = `Send Batch ${meta.batchIndex + 1}/${meta.totalBatches} (${n} photo${n === 1 ? '' : 's'})`;
+        }
         step1Btn.disabled = delList.length === 0;
         step2Btn.textContent = 'Delete Permanently';
         step2Btn.disabled = delList.length === 0;
@@ -1541,7 +1702,7 @@
         const photoMap = new Map(photos.map(p => [p.id, p]));
         thumbs.style.display = 'flex';
         thumbs.innerHTML = '';
-        delList.forEach(item => {
+        delList.slice(0, 40).forEach(item => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'thumb-item';
@@ -1561,7 +1722,14 @@
       }
 
       function openBatchSheet() {
-        batchStep = getDeleteEntries().length > 0 ? loadDeleteStep() : 1;
+        if (getDeleteEntries().length > 0) {
+          const saved = loadBatchProgress();
+          batchStep = saved.step;
+          batchIndex = saved.batchIndex;
+        } else {
+          batchStep = 1;
+          batchIndex = 0;
+        }
         renderBatchSheet();
         $('batch-sheet').classList.add('is-open');
       }
@@ -1595,16 +1763,20 @@
         const delList = getDeleteEntries();
         if (!delList.length) return;
 
+        const meta = getBatchMeta(delList);
+        const chunk = meta.currentSlice;
+        const isLastBatch = (meta.batchIndex + 1) >= meta.totalBatches;
+        const nextStep = isLastBatch ? 2 : 1;
+        const nextIdx = isLastBatch ? 0 : (meta.batchIndex + 1);
+
         const photoMap = new Map(photos.map(p => [p.id, p]));
-        const realFiles = delList
+        const realFiles = chunk
           .map(d => photoMap.get(d.id)?.file)
           .filter(f => f instanceof File);
-        const namesText = delList.map(d => d.name).join('\n');
+        const namesText = chunk.map(d => d.name).join('\n');
 
-        // Persist Step 2 intent immediately in case iOS Safari reloads the tab while returning from Share Sheet
-        try {
-          localStorage.setItem(STEP_STORAGE_KEY, JSON.stringify({ step: 2, updatedAt: Date.now() }));
-        } catch (_) {}
+        // Persist next batch / Step 2 immediately in case iOS Safari reloads on return from Share Sheet
+        persistBatchProgress(nextStep, nextIdx);
 
         let shared = false;
         try {
@@ -1613,7 +1785,10 @@
               await navigator.share({ files: realFiles });
               shared = true;
             } else {
-              await navigator.share({ title: 'Cleanmyphone — To Delete', text: namesText });
+              await navigator.share({
+                title: `Cleanmyphone — Batch ${meta.batchIndex + 1}/${meta.totalBatches}`,
+                text: namesText
+              });
               shared = true;
             }
           }
@@ -1623,7 +1798,7 @@
           if (!shared) {
             copyText(namesText);
           }
-          setDeleteStep(2);
+          setBatchProgress(nextStep, nextIdx);
         }
       }
 
@@ -1632,7 +1807,7 @@
         if (!delList.length) return;
         const namesText = delList.map(d => d.name).join('\n');
         await copyText(namesText);
-        setDeleteStep(1);
+        setBatchProgress(1, 0);
 
         const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1694,7 +1869,7 @@
 
       $('btn-batch-step1').addEventListener('click', triggerStep1MoveToRecentlyDeleted);
       $('btn-batch-step2').addEventListener('click', triggerStep2DeletePermanently);
-      $('btn-batch-back').addEventListener('click', () => setDeleteStep(1));
+      $('btn-batch-back').addEventListener('click', () => setBatchProgress(1, 0));
       $('btn-batch-done').addEventListener('click', () => {
         closeBatchSheet();
         if (getRemainingPhotos().length === 0) {
@@ -1764,8 +1939,9 @@
       photos = DEMO_DECK.map(p => ({ ...p }));
       renderDeck();
 
-      // If iOS Safari reloaded while returning from Step 1 Share Sheet, keep Step 2 visible
-      if (loadDeleteStep() === 2 && getDeleteEntries().length > 0) {
+      // If iOS Safari reloaded mid-batch or while returning from Step 1 Share Sheet, restore exact position
+      const savedProgress = loadBatchProgress();
+      if ((savedProgress.step === 2 || savedProgress.batchIndex > 0) && getDeleteEntries().length > 0) {
         openBatchSheet();
       }
 
