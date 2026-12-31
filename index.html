@@ -10,8 +10,8 @@
   <meta name="theme-color" content="#14331C" />
   <title>SwipeClean</title>
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="/favicon.png?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -122,6 +122,7 @@
       width: 30px;
       height: 30px;
       border-radius: 9px;
+      object-fit: cover;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.8);
       flex-shrink: 0;
     }
@@ -133,6 +134,29 @@
       line-height: 1;
       color: #FFFFFF;
       text-shadow: 0 1px 6px rgba(0, 0, 0, 0.42);
+    }
+
+    .help-mini {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.82);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+    }
+
+    .help-mini:active {
+      transform: scale(0.9);
+      opacity: 0.85;
     }
 
     .top-right {
@@ -617,6 +641,94 @@
       border: 0.75px solid rgba(255, 255, 255, 0.34);
     }
 
+    /* ---- Subtle Bottom Credit ---- */
+    .footer-credit {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: rgba(255, 255, 255, 0.56);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      line-height: 1;
+      margin: -4px 0 0;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    /* ---- Glass Guide Sheet Steps ---- */
+    .help-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .help-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .help-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 2px;
+    }
+
+    .help-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 0.75px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .help-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 0.75px solid rgba(255, 255, 255, 0.42);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .help-step h4 {
+      margin: 0 0 3px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .help-step p {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.48;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .help-step code {
+      font-family: inherit;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+    }
+
     /* ---- Toast ---- */
     .toast {
       position: fixed;
@@ -680,11 +792,12 @@
   <input id="photo-input" type="file" accept="image/*" multiple hidden />
 
   <main class="app">
-    <!-- Top Bar: Strictly 3 elements (Logo, +, Progress Badge) -->
+    <!-- Top Bar: Logo (+ subtle ?), +, Progress Badge -->
     <header class="topbar">
       <div class="brand">
-        <img src="/favicon.svg" alt="SwipeClean" class="brand-icon" />
+        <img src="/icon-192.png?v=2" alt="SwipeClean" class="brand-icon" />
         <span class="brand-title">SwipeClean</span>
+        <button id="btn-help" type="button" class="help-mini glass" aria-label="Hướng dẫn iOS" title="Hướng dẫn">?</button>
       </div>
       <div class="top-right">
         <button id="btn-add" type="button" class="icon-add glass" aria-label="Thêm ảnh">
@@ -716,6 +829,8 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
       </button>
     </footer>
+
+    <p class="footer-credit">Create by Lam Vu</p>
   </main>
 
   <!-- Drag & Drop Overlay -->
@@ -749,6 +864,47 @@
       <div id="sheet-thumbs" class="sheet-thumbs"></div>
       <button id="btn-batch-delete" type="button" class="sheet-btn primary">Xóa 0 ảnh</button>
       <button id="btn-batch-done" type="button" class="sheet-btn secondary">Xong / Quẹt tiếp</button>
+    </div>
+  </div>
+
+  <!-- Glass iOS Setup Guide Sheet (Triggered by subtle ? button) -->
+  <div id="help-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Hướng dẫn SwipeClean trên iOS">
+    <div class="sheet-card">
+      <div class="help-head">
+        <h2 class="help-title">Hướng dẫn dọn ảnh iOS</h2>
+        <button id="btn-close-help" type="button" class="help-mini glass" aria-label="Đóng hướng dẫn">×</button>
+      </div>
+      <div class="help-steps">
+        <div class="help-step">
+          <span class="help-num">1</span>
+          <div>
+            <h4>Tạo album <code>To Delete</code></h4>
+            <p>Mở ứng dụng <strong>Ảnh</strong> → tạo album mới đặt đúng tên <code>To Delete</code> (có khoảng trắng).</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <span class="help-num">2</span>
+          <div>
+            <h4>Tạo Phím tắt <code>Add to To Delete</code></h4>
+            <p>Tạo phím tắt 2 bước: <strong>Nhận đầu vào Hình ảnh từ Bảng chia sẻ</strong> → <strong>Lưu Đầu vào phím tắt vào</strong> <code>To Delete</code>, sau đó bật <strong>Trong Bảng chia sẻ</strong>.</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <span class="help-num">3</span>
+          <div>
+            <h4>Tạo Phím tắt <code>SwipeClean Delete</code></h4>
+            <p>Tạo phím tắt 2 bước: <strong>Tìm tất cả Ảnh</strong> (lọc Album là <code>To Delete</code>) → <strong>Xóa Ảnh</strong>.</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <span class="help-num">4</span>
+          <div>
+            <h4>Quẹt, gom &amp; đẩy sang Đã xóa gần đây</h4>
+            <p>Quẹt trái để giữ, quẹt phải để bỏ trên <strong>SwipeClean</strong> → gom ảnh cần xóa vào album <code>To Delete</code> → bấm <strong>Xóa ảnh</strong> hoặc chạy <code>SwipeClean Delete</code> để đẩy vào <strong>Đã xóa gần đây</strong> (giữ an toàn 30 ngày).</p>
+          </div>
+        </div>
+      </div>
+      <button id="btn-help-ok" type="button" class="sheet-btn secondary">Đã hiểu</button>
     </div>
   </div>
 
@@ -1068,7 +1224,7 @@
           btn.className = 'thumb-item';
           btn.title = item.name;
           btn.setAttribute('aria-label', `Giữ lại ${item.name}`);
-          const src = photoMap.get(item.id)?.src || '/favicon.svg';
+          const src = photoMap.get(item.id)?.src || '/icon-192.png?v=2';
           btn.innerHTML = `<img src="${src}" alt="" /><span class="thumb-x">×</span>`;
           btn.addEventListener('click', () => {
             decisions[item.id].decision = 'keep';
@@ -1175,6 +1331,13 @@
         if (p) commitSwipe('delete', null, p);
       });
 
+      $('btn-help').addEventListener('click', () => $('help-sheet').classList.add('is-open'));
+      $('btn-close-help').addEventListener('click', () => $('help-sheet').classList.remove('is-open'));
+      $('btn-help-ok').addEventListener('click', () => $('help-sheet').classList.remove('is-open'));
+      $('help-sheet').addEventListener('click', e => {
+        if (e.target === $('help-sheet')) $('help-sheet').classList.remove('is-open');
+      });
+
       $('btn-batch-delete').addEventListener('click', triggerBatchDeleteToShortcuts);
       $('btn-batch-done').addEventListener('click', () => {
         closeBatchSheet();
@@ -1214,9 +1377,10 @@
         if (e.key === 'Escape') {
           closePreview();
           closeBatchSheet();
+          $('help-sheet').classList.remove('is-open');
           return;
         }
-        if ($('batch-sheet').classList.contains('is-open')) return;
+        if ($('batch-sheet').classList.contains('is-open') || $('help-sheet').classList.contains('is-open')) return;
         if (e.key === 'ArrowRight') {
           e.preventDefault();
           closePreview();

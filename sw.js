@@ -1,10 +1,9 @@
-const CACHE_NAME = 'swipeclean-pwa-v6';
+const CACHE_NAME = 'swipeclean-pwa-v7';
 const CORE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/favicon.svg',
-  '/icon.svg',
+  '/favicon.png',
   '/apple-touch-icon.png',
   '/icon-192.png',
   '/icon-512.png',
