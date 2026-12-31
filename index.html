@@ -1013,21 +1013,16 @@
     </div>
   </div>
 
-  <!-- Strict Sequential 2-Step Batch Cleanup Sheet -->
+  <!-- Numbered 2-Step Batch Cleanup Sheet (Both buttons visible simultaneously) -->
   <div id="batch-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Cleanmyphone Cleanup">
     <div class="sheet-card">
       <div id="sheet-thumbs" class="sheet-thumbs"></div>
 
-      <!-- Step 1: Visible initially (ONLY primary button shown) -->
-      <div id="batch-step-1" class="sheet-step-wrap">
-        <button id="btn-batch-step1" type="button" class="sheet-btn step1">Move to Recently Deleted</button>
-      </div>
-
-      <!-- Step 2: Unlocked ONLY after Step 1 completes -->
-      <div id="batch-step-2" class="sheet-step-wrap is-hidden">
-        <button id="btn-batch-step2" type="button" class="sheet-btn primary">Delete Permanently</button>
+      <div class="sheet-step-wrap">
+        <button id="btn-batch-step1" type="button" class="sheet-btn step1">1. Move to Recently Deleted</button>
+        <button id="btn-batch-step2" type="button" class="sheet-btn primary">2. Delete Permanently</button>
         <p class="sheet-tip">Tip: Add "Open App → Cleanmyphone" at the end of SwipeClean Delete to auto-return here.</p>
-        <button id="btn-batch-back" type="button" class="sheet-back-link">Back to Step 1</button>
+        <button id="btn-batch-reset" type="button" class="sheet-back-link">Reset Batches</button>
       </div>
 
       <button id="btn-batch-done" type="button" class="sheet-btn secondary">Done / Keep Swiping</button>
@@ -1067,7 +1062,7 @@
           <span class="help-num">4</span>
           <div>
             <h4>In Cleanmyphone</h4>
-            <p>Swipe → tap <strong>Move to Recently Deleted</strong> first → then tap <strong>Delete Permanently</strong>.</p>
+            <p>Swipe → tap <strong>1. Move to Recently Deleted</strong> (repeat per 25-photo batch if needed) → tap <strong>2. Delete Permanently</strong> to run <code>SwipeClean Delete</code>.</p>
           </div>
         </div>
       </div>
@@ -1647,51 +1642,54 @@
       function getBatchMeta(delList) {
         const total = delList.length;
         const totalBatches = Math.max(1, Math.ceil(total / BATCH_SIZE));
-        const safeIdx = Math.min(batchIndex, totalBatches - 1);
-        const start = safeIdx * BATCH_SIZE;
+        const allSent = total > 0 && batchIndex >= totalBatches;
+        const activeIdx = allSent ? 0 : Math.min(batchIndex, totalBatches - 1);
+        const start = activeIdx * BATCH_SIZE;
         const end = Math.min(total, start + BATCH_SIZE);
         return {
           total,
           totalBatches,
-          batchIndex: safeIdx,
+          batchIndex: activeIdx,
+          allSent,
           start,
           end,
           currentSlice: delList.slice(start, end)
         };
       }
 
-      /* ---- Strict Sequential 2-Step Batch Cleanup Sheet (Auto 25-Photo Chunking) ---- */
+      /* ---- Numbered 2-Step Batch Cleanup Sheet (Both buttons always visible, 25-Photo Chunking) ---- */
       function renderBatchSheet() {
         const delList = getDeleteEntries();
         const thumbs = $('sheet-thumbs');
-        const step1Wrap = $('batch-step-1');
-        const step2Wrap = $('batch-step-2');
         const step1Btn = $('btn-batch-step1');
         const step2Btn = $('btn-batch-step2');
+        const resetBtn = $('btn-batch-reset');
 
-        if (!delList.length && (batchStep !== 1 || batchIndex !== 0)) {
-          batchStep = 1;
+        if (!delList.length && batchIndex !== 0) {
           batchIndex = 0;
           persistBatchProgress(1, 0);
         }
 
         const meta = getBatchMeta(delList);
-        batchIndex = meta.batchIndex;
 
-        step1Wrap.classList.toggle('is-hidden', batchStep !== 1);
-        step2Wrap.classList.toggle('is-hidden', batchStep !== 2);
-
-        if (meta.totalBatches <= 1) {
-          step1Btn.textContent = 'Move to Recently Deleted';
+        if (meta.allSent) {
+          step1Btn.textContent = '1. All Batches Sent ✓';
+        } else if (meta.totalBatches <= 1) {
+          step1Btn.textContent = '1. Move to Recently Deleted';
         } else if (meta.batchIndex === 0) {
-          step1Btn.textContent = `Move to Recently Deleted (1/${meta.totalBatches})`;
+          step1Btn.textContent = `1. Move to Recently Deleted (1/${meta.totalBatches})`;
         } else {
-          const n = meta.currentSlice.length;
-          step1Btn.textContent = `Send Batch ${meta.batchIndex + 1}/${meta.totalBatches} (${n} photo${n === 1 ? '' : 's'})`;
+          step1Btn.textContent = `1. Send Batch ${meta.batchIndex + 1}/${meta.totalBatches}`;
         }
         step1Btn.disabled = delList.length === 0;
-        step2Btn.textContent = 'Delete Permanently';
-        step2Btn.disabled = delList.length === 0;
+
+        // Always visible and clickable at any time
+        step2Btn.textContent = '2. Delete Permanently';
+        step2Btn.disabled = false;
+
+        if (resetBtn) {
+          resetBtn.style.display = batchIndex > 0 ? 'inline-block' : 'none';
+        }
 
         if (!delList.length) {
           thumbs.innerHTML = '';
@@ -1724,7 +1722,7 @@
       function openBatchSheet() {
         if (getDeleteEntries().length > 0) {
           const saved = loadBatchProgress();
-          batchStep = saved.step;
+          batchStep = 1;
           batchIndex = saved.batchIndex;
         } else {
           batchStep = 1;
@@ -1765,9 +1763,7 @@
 
         const meta = getBatchMeta(delList);
         const chunk = meta.currentSlice;
-        const isLastBatch = (meta.batchIndex + 1) >= meta.totalBatches;
-        const nextStep = isLastBatch ? 2 : 1;
-        const nextIdx = isLastBatch ? 0 : (meta.batchIndex + 1);
+        const nextIdx = meta.allSent ? 1 : (meta.batchIndex + 1);
 
         const photoMap = new Map(photos.map(p => [p.id, p]));
         const realFiles = chunk
@@ -1775,8 +1771,8 @@
           .filter(f => f instanceof File);
         const namesText = chunk.map(d => d.name).join('\n');
 
-        // Persist next batch / Step 2 immediately in case iOS Safari reloads on return from Share Sheet
-        persistBatchProgress(nextStep, nextIdx);
+        // Persist next batch index immediately in case iOS Safari reloads on return from Share Sheet
+        persistBatchProgress(1, nextIdx);
 
         let shared = false;
         try {
@@ -1798,15 +1794,14 @@
           if (!shared) {
             copyText(namesText);
           }
-          setBatchProgress(nextStep, nextIdx);
+          setBatchProgress(1, nextIdx);
         }
       }
 
       async function triggerStep2DeletePermanently() {
         const delList = getDeleteEntries();
-        if (!delList.length) return;
         const namesText = delList.map(d => d.name).join('\n');
-        await copyText(namesText);
+        if (namesText) await copyText(namesText);
         setBatchProgress(1, 0);
 
         const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -1817,14 +1812,18 @@
           return;
         }
 
-        showToast(`Copied ${delList.length} filename${delList.length === 1 ? '' : 's'}`);
-        const blob = new Blob([namesText], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'cleanmyphone_to_delete.txt';
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1200);
+        if (delList.length) {
+          showToast(`Copied ${delList.length} filename${delList.length === 1 ? '' : 's'}`);
+          const blob = new Blob([namesText], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'cleanmyphone_to_delete.txt';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1200);
+        } else {
+          window.location.href = SHORTCUT_URL;
+        }
       }
 
       /* ---- Event Wiring ---- */
@@ -1869,7 +1868,7 @@
 
       $('btn-batch-step1').addEventListener('click', triggerStep1MoveToRecentlyDeleted);
       $('btn-batch-step2').addEventListener('click', triggerStep2DeletePermanently);
-      $('btn-batch-back').addEventListener('click', () => setBatchProgress(1, 0));
+      $('btn-batch-reset').addEventListener('click', () => setBatchProgress(1, 0));
       $('btn-batch-done').addEventListener('click', () => {
         closeBatchSheet();
         if (getRemainingPhotos().length === 0) {
