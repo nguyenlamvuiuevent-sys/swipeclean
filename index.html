@@ -275,15 +275,19 @@
       inset: 0;
       border-radius: 30px;
       overflow: hidden;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       border: 0.75px solid rgba(255, 255, 255, 0.56);
       box-shadow: var(--card-shadow);
       transform-origin: 50% 85%;
+      transform: translate3d(0, 0, 0);
       will-change: transform, opacity;
-      contain: layout style paint;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      contain: layout paint style;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
     }
 
     .photo-card::after {
@@ -297,17 +301,17 @@
     }
 
     .photo-card.depth-1 {
+      z-index: 4;
       transform: translate3d(0, 12px, 0) scale3d(0.95, 0.95, 1);
       opacity: 0.82;
       pointer-events: none;
-      transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
     }
 
     .photo-card.depth-2 {
+      z-index: 3;
       transform: translate3d(0, 22px, 0) scale3d(0.90, 0.90, 1);
       opacity: 0.52;
       pointer-events: none;
-      transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
     }
 
     .photo-card.is-syncing-depth {
@@ -316,8 +320,10 @@
 
     .photo-card.is-top {
       z-index: 5;
+      transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+      opacity: 1;
       cursor: grab;
-      transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
+      pointer-events: auto;
     }
 
     .photo-card.is-top.is-dragging {
@@ -325,15 +331,20 @@
       transition: none;
     }
 
+    .photo-card.is-exiting {
+      z-index: 6;
+      pointer-events: none;
+    }
+
     .photo-card.fly-right {
-      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
       transform: translate3d(138%, 18px, 0) rotate(16deg) !important;
       opacity: 0 !important;
       pointer-events: none;
     }
 
     .photo-card.fly-left {
-      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
       transform: translate3d(-138%, 18px, 0) rotate(-16deg) !important;
       opacity: 0 !important;
       pointer-events: none;
@@ -1155,38 +1166,51 @@
       let toastTimer = null;
       let thumbQueueToken = 0;
       const decodedSrcs = new Set();
+      const cardNodesById = new Map();
 
       const $ = id => document.getElementById(id);
 
+      function preDecodeSrc(src) {
+        if (!src || decodedSrcs.has(src)) return;
+        decodedSrcs.add(src);
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {});
+        }
+      }
+
       function preloadUpcoming(list) {
-        (list || []).slice(0, 3).forEach(p => {
-          if (!p || !p.src || decodedSrcs.has(p.src)) return;
-          decodedSrcs.add(p.src);
-          const img = new Image();
-          img.decoding = 'async';
-          img.src = p.src;
-          if (typeof img.decode === 'function') {
-            img.decode().catch(() => {});
-          }
+        (list || []).slice(0, 4).forEach(p => {
+          if (p && p.src) preDecodeSrc(p.src);
         });
       }
 
-      // Memory hygiene: revoke object URLs only once committed as 'keep' and no longer in Undo history
+      // Memory hygiene: defer URL.revokeObjectURL (~420ms) until transitions settle so Safari never hitches mid-swipe
       function pruneRevocableObjectUrls() {
         if (historyStack.length <= MAX_UNDO_HISTORY) return;
         const evictedIds = historyStack.splice(0, historyStack.length - MAX_UNDO_HISTORY);
         const undoSet = new Set(historyStack);
         const photoMap = new Map(photos.map(p => [p.id, p]));
+        const toRevoke = [];
         evictedIds.forEach(id => {
           if (undoSet.has(id)) return;
           const dec = decisions[id];
           const p = photoMap.get(id);
           if (dec && dec.decision === 'keep' && p && !p.isDemo && p.src && p.src.startsWith('blob:')) {
-            try { URL.revokeObjectURL(p.src); } catch (_) {}
+            toRevoke.push(p.src);
             decodedSrcs.delete(p.src);
             p.src = '';
           }
         });
+        if (toRevoke.length) {
+          setTimeout(() => {
+            toRevoke.forEach(url => {
+              try { URL.revokeObjectURL(url); } catch (_) {}
+            });
+          }, 420);
+        }
       }
 
       function showToast(msg) {
@@ -1241,45 +1265,99 @@
         $('btn-undo').classList.toggle('is-visible', historyStack.length > 0);
       }
 
+      function createCardElement(photo, depth) {
+        const card = document.createElement('article');
+        card.className = `photo-card ${depth === 0 ? 'is-top' : `depth-${depth}`}`;
+        card.dataset.id = photo.id;
+        card.innerHTML = `
+          <img class="photo-img" src="${photo.src}" alt="" draggable="false" decoding="${depth <= 1 ? 'sync' : 'async'}" />
+          <div class="card-tint keep" aria-hidden="true"></div>
+          <div class="card-tint delete" aria-hidden="true"></div>
+          <div class="stamp keep" aria-hidden="true">KEEP</div>
+          <div class="stamp delete" aria-hidden="true">DELETE</div>
+        `;
+        attachDrag(card, photo);
+        cardNodesById.set(photo.id, card);
+        return card;
+      }
+
+      // Persistent 3-card GPU DOM reconciliation: NEVER destroy/re-create <img> when promoting next -> current
       function renderDeck() {
         const stack = $('deck-stack');
         const remaining = getRemainingPhotos();
         updateUIState();
 
         if (!remaining.length) {
+          // Remove any non-exiting cards from the pool
+          for (const [id, node] of cardNodesById.entries()) {
+            if (!node.classList.contains('is-exiting')) {
+              node.remove();
+              cardNodesById.delete(id);
+            }
+          }
           const delCount = getDeleteEntries().length;
-          stack.innerHTML = `
-            <div class="empty-card glass">
-              <div class="empty-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-              </div>
-              <button type="button" class="empty-btn glass" data-inline-action="${delCount > 0 ? 'sheet' : 'add'}">
-                ${delCount > 0 ? `Export ${delCount} to Delete` : '+ Add Photos'}
-              </button>
+          let emptyEl = stack.querySelector('.empty-card');
+          if (!emptyEl) {
+            emptyEl = document.createElement('div');
+            emptyEl.className = 'empty-card glass';
+            stack.appendChild(emptyEl);
+          }
+          emptyEl.innerHTML = `
+            <div class="empty-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
             </div>
+            <button type="button" class="empty-btn glass" data-inline-action="${delCount > 0 ? 'sheet' : 'add'}">
+              ${delCount > 0 ? `Export ${delCount} to Delete` : '+ Add Photos'}
+            </button>
           `;
           return;
         }
 
-        const visible = remaining.slice(0, 3).reverse();
+        const existingEmpty = stack.querySelector('.empty-card');
+        if (existingEmpty) existingEmpty.remove();
+
+        const visible = remaining.slice(0, 3); // [0]=top, [1]=depth-1, [2]=depth-2
+        const visibleIds = new Set(visible.map(p => p.id));
         preloadUpcoming(remaining);
-        stack.innerHTML = '';
 
-        visible.forEach((photo, idx) => {
-          const depth = visible.length - 1 - idx;
-          const card = document.createElement('article');
-          card.className = `photo-card ${depth === 0 ? 'is-top' : `depth-${depth}`}`;
-          card.dataset.id = photo.id;
-          card.innerHTML = `
-            <img class="photo-img" src="${photo.src}" alt="" draggable="false" />
-            <div class="card-tint keep" aria-hidden="true"></div>
-            <div class="card-tint delete" aria-hidden="true"></div>
-            <div class="stamp keep" aria-hidden="true">KEEP</div>
-            <div class="stamp delete" aria-hidden="true">DELETE</div>
-          `;
+        // Remove any non-exiting cards that are no longer in the top 3 window (e.g. after Undo/ingest)
+        for (const [id, node] of cardNodesById.entries()) {
+          if (!visibleIds.has(id) && !node.classList.contains('is-exiting')) {
+            node.remove();
+            cardNodesById.delete(id);
+          }
+        }
 
-          if (depth === 0) attachDrag(card, photo);
-          stack.appendChild(card);
+        // Update existing persistent DOM nodes in-place or mount newly entering back cards
+        visible.forEach((photo, depth) => {
+          let card = cardNodesById.get(photo.id);
+          const isNew = !card || !card.isConnected || card.classList.contains('is-exiting');
+          if (isNew) {
+            if (card && !card.classList.contains('is-exiting')) card.remove();
+            card = createCardElement(photo, depth);
+            stack.appendChild(card);
+          } else {
+            // Promote in-place: keep <img> GPU texture hot, only flip classes & clear drag inline overrides
+            const img = card.querySelector('.photo-img');
+            if (img) {
+              img.decoding = depth <= 1 ? 'sync' : 'async';
+              if (photo.src && img.getAttribute('src') !== photo.src) {
+                img.setAttribute('src', photo.src);
+              }
+            }
+            card.classList.remove('is-top', 'depth-1', 'depth-2', 'is-syncing-depth', 'is-dragging', 'fly-left', 'fly-right');
+            card.classList.add(depth === 0 ? 'is-top' : `depth-${depth}`);
+            card.style.transform = '';
+            card.style.opacity = '';
+            const ks = card.querySelector('.stamp.keep');
+            const ds = card.querySelector('.stamp.delete');
+            const kt = card.querySelector('.card-tint.keep');
+            const dt = card.querySelector('.card-tint.delete');
+            if (ks) ks.style.opacity = '0';
+            if (ds) ds.style.opacity = '0';
+            if (kt) kt.style.opacity = '0';
+            if (dt) dt.style.opacity = '0';
+          }
         });
       }
 
@@ -1303,12 +1381,12 @@
         const delTint = card.querySelector('.card-tint.delete');
 
         const resetBehindCards = () => {
-          if (cardD1) {
+          if (cardD1 && !cardD1.classList.contains('is-top')) {
             cardD1.classList.remove('is-syncing-depth');
             cardD1.style.transform = '';
             cardD1.style.opacity = '';
           }
-          if (cardD2) {
+          if (cardD2 && !cardD2.classList.contains('is-top')) {
             cardD2.classList.remove('is-syncing-depth');
             cardD2.style.transform = '';
             cardD2.style.opacity = '';
@@ -1358,13 +1436,13 @@
         };
 
         card.addEventListener('pointerdown', e => {
-          if (isAnimatingSwipe) return;
+          if (!card.classList.contains('is-top') || card.classList.contains('is-exiting')) return;
           pointerId = e.pointerId;
           card.setPointerCapture(pointerId);
           cardWidth = card.offsetWidth || 350;
           const stackEl = card.parentElement;
-          cardD1 = stackEl ? stackEl.querySelector('.photo-card.depth-1') : null;
-          cardD2 = stackEl ? stackEl.querySelector('.photo-card.depth-2') : null;
+          cardD1 = stackEl ? stackEl.querySelector('.photo-card.depth-1:not(.is-exiting)') : null;
+          cardD2 = stackEl ? stackEl.querySelector('.photo-card.depth-2:not(.is-exiting)') : null;
           if (cardD1) cardD1.classList.add('is-syncing-depth');
           if (cardD2) cardD2.classList.add('is-syncing-depth');
           startX = e.clientX;
@@ -1436,13 +1514,12 @@
 
       function commitSwipe(decision, cardEl = null, photoObj = null) {
         const now = performance.now();
-        if (isAnimatingSwipe || now - lastCommitAt < COMMIT_LOCK_MS) return;
+        if (now - lastCommitAt < COMMIT_LOCK_MS) return;
         const remaining = getRemainingPhotos();
         const photo = photoObj || remaining[0];
         if (!photo) return;
-        const card = cardEl || document.querySelector('.photo-card.is-top');
+        const card = cardEl || cardNodesById.get(photo.id) || document.querySelector('.photo-card.is-top:not(.is-exiting)');
 
-        isAnimatingSwipe = true;
         lastCommitAt = now;
         decisions[photo.id] = {
           id: photo.id,
@@ -1457,15 +1534,11 @@
         pruneRevocableObjectUrls();
         saveDecisions();
 
-        const finish = () => {
-          isAnimatingSwipe = false;
-          renderDeck();
-          if (getRemainingPhotos().length === 0) {
-            openBatchSheet();
-          }
-        };
-
+        // Launch exiting card on its own GPU layer while IMMEDIATELY promoting next card in the same frame!
         if (card) {
+          cardNodesById.delete(photo.id);
+          card.classList.remove('is-top', 'is-dragging', 'depth-1', 'depth-2');
+          card.classList.add('is-exiting');
           const stamp = card.querySelector(decision === 'delete' ? '.stamp.delete' : '.stamp.keep');
           const tint = card.querySelector(decision === 'delete' ? '.card-tint.delete' : '.card-tint.keep');
           if (stamp) {
@@ -1474,14 +1547,23 @@
           }
           if (tint) tint.style.opacity = '0.9';
           card.classList.add(decision === 'delete' ? 'fly-right' : 'fly-left');
-          setTimeout(finish, 210);
-        } else {
-          finish();
+          setTimeout(() => {
+            if (card.isConnected) card.remove();
+          }, 240);
+        }
+
+        // Instant in-place promotion of depth-1 -> is-top (zero DOM rebuild, zero texture re-upload)
+        renderDeck();
+
+        if (getRemainingPhotos().length === 0) {
+          setTimeout(() => {
+            if (getRemainingPhotos().length === 0) openBatchSheet();
+          }, 220);
         }
       }
 
       function undoLastSwipe() {
-        if (!historyStack.length || isAnimatingSwipe) return;
+        if (!historyStack.length) return;
         const lastId = historyStack.pop();
         delete decisions[lastId];
         saveDecisions();
@@ -1563,8 +1645,10 @@
             }
             item.src = thumbUrl;
             item.thumbReady = true;
+            preDecodeSrc(thumbUrl);
             // Patch any currently mounted card image in-place without re-rendering the whole deck
-            const mounted = document.querySelector(`.photo-card[data-id="${CSS.escape(item.id)}"] .photo-img`);
+            const mountedCard = cardNodesById.get(item.id);
+            const mounted = mountedCard ? mountedCard.querySelector('.photo-img') : null;
             if (mounted && mounted.getAttribute('src') !== thumbUrl) {
               mounted.setAttribute('src', thumbUrl);
             }
@@ -1900,14 +1984,26 @@
       });
 
       function clearAllAndLoadNewBatch() {
-        // Cancel any in-flight thumbnail slices and revoke all blob ObjectURLs
+        // Cancel any in-flight thumbnail slices and clear persistent card DOM pool
         thumbQueueToken++;
+        for (const node of cardNodesById.values()) {
+          node.remove();
+        }
+        cardNodesById.clear();
+        const urlsToRevoke = [];
         photos.forEach(p => {
           if (p && !p.isDemo && p.src && p.src.startsWith('blob:')) {
-            try { URL.revokeObjectURL(p.src); } catch (_) {}
+            urlsToRevoke.push(p.src);
           }
         });
         decodedSrcs.clear();
+        if (urlsToRevoke.length) {
+          setTimeout(() => {
+            urlsToRevoke.forEach(u => {
+              try { URL.revokeObjectURL(u); } catch (_) {}
+            });
+          }, 400);
+        }
 
         decisions = {};
         historyStack = [];
