@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -14,16 +14,20 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600;6..96,700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --glass-shadow:
-        0 8px 24px rgba(0, 0, 0, 0.18),
-        inset 0 1px 0 rgba(255, 255, 255, 0.54),
-        inset 0 -0.5px 0 rgba(255, 255, 255, 0.16);
+      --font-serif: "Cormorant Garamond", "Bodoni Moda", Georgia, "Times New Roman", serif;
+      --font-display: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      --droplet-bg: rgba(255, 255, 255, 0.08);
+      --droplet-border: 1px solid rgba(255, 255, 255, 0.28);
+      --droplet-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 -0.5px 0 rgba(255, 255, 255, 0.14);
       --card-shadow:
-        0 24px 54px rgba(0, 0, 0, 0.30),
-        0 4px 16px rgba(0, 0, 0, 0.14);
+        0 24px 54px rgba(0, 0, 0, 0.28),
+        0 4px 16px rgba(0, 0, 0, 0.12);
     }
 
     * {
@@ -34,18 +38,19 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
+      width: 100vw;
       min-height: 100vh;
       min-height: 100dvh;
       height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
-      font-family: "Plus Jakarta Sans", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: var(--font-serif);
       color: #FFFFFF;
       background-color: #14331C;
       background-image:
-        linear-gradient(180deg, rgba(6, 22, 16, 0.30) 0%, rgba(6, 22, 16, 0.04) 24%, rgba(6, 22, 16, 0.04) 74%, rgba(6, 22, 16, 0.36) 100%),
-        url('/assets/bg-canopy.jpg');
+        linear-gradient(180deg, rgba(6, 18, 14, 0.22) 0%, rgba(6, 18, 14, 0.02) 26%, rgba(6, 18, 14, 0.02) 74%, rgba(6, 18, 14, 0.28) 100%),
+        url('./assets/wallpaper.jpg'),
+        url('./H%C3%ACnh%20n%E1%BB%81n.jpg');
       background-size: cover;
       background-position: center center;
       background-repeat: no-repeat;
@@ -70,30 +75,30 @@
       padding:
         max(12px, env(safe-area-inset-top))
         max(16px, env(safe-area-inset-right))
-        max(16px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-bottom))
         max(16px, env(safe-area-inset-left));
       gap: 12px;
       overflow-x: clip;
     }
 
-    /* ---- Ultra-Translucent Glass Primitive ---- */
+    /* ---- Water-Droplet Glassmorphism Primitive ---- */
     .glass {
       position: relative;
       overflow: hidden;
-      background: rgba(255, 255, 255, 0.10);
-      border: 0.75px solid rgba(255, 255, 255, 0.44);
-      box-shadow: var(--glass-shadow);
-      backdrop-filter: blur(16px) saturate(145%);
-      -webkit-backdrop-filter: blur(16px) saturate(145%);
+      background: var(--droplet-bg);
+      border: var(--droplet-border);
+      box-shadow: var(--droplet-shadow);
+      backdrop-filter: blur(10px) saturate(135%);
+      -webkit-backdrop-filter: blur(10px) saturate(135%);
     }
 
     .glass::before {
       content: "";
       position: absolute;
       inset: 0 0 auto 0;
-      height: 44%;
+      height: 42%;
       border-radius: inherit;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0) 100%);
       pointer-events: none;
     }
 
@@ -102,7 +107,7 @@
       z-index: 1;
     }
 
-    /* ---- Top Bar (Strictly 3 elements: Logo, +, Progress Badge) ---- */
+    /* ---- Minimal Top Bar (3 items: Brand + ?, +, Counter) ---- */
     .topbar {
       display: flex;
       align-items: center;
@@ -114,7 +119,7 @@
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       min-width: 0;
     }
 
@@ -123,17 +128,18 @@
       height: 36px;
       border-radius: 10px;
       object-fit: cover;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.65);
       flex-shrink: 0;
     }
 
     .brand-title {
+      font-family: var(--font-display);
       font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-weight: 600;
+      letter-spacing: 0.05em;
       line-height: 1;
       color: #FFFFFF;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.42);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.42);
     }
 
     .help-mini {
@@ -143,20 +149,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: rgba(255, 255, 255, 0.82);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 800;
+      color: rgba(255, 255, 255, 0.88);
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 700;
       line-height: 1;
       cursor: pointer;
       touch-action: manipulation;
       flex-shrink: 0;
       transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
-    }
-
-    .help-mini:active {
-      transform: scale(0.9);
-      opacity: 0.85;
     }
 
     .top-right {
@@ -190,11 +191,12 @@
       justify-content: center;
       gap: 6px;
       color: #FFFFFF;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 800;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.36);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.36);
       cursor: pointer;
       touch-action: manipulation;
       transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
@@ -202,11 +204,11 @@
     }
 
     .del-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 9999px;
       background: #FB7185;
-      box-shadow: 0 0 8px rgba(251, 113, 133, 0.85);
+      box-shadow: 0 0 8px rgba(251, 113, 133, 0.9);
       display: none;
     }
 
@@ -218,6 +220,7 @@
     .progress-badge:active,
     .ctrl-btn:active,
     .undo-mini:active,
+    .help-mini:active,
     .sheet-btn:active {
       transform: scale(0.94);
       opacity: 0.88;
@@ -254,13 +257,13 @@
     .photo-card {
       position: absolute;
       inset: 0;
-      border-radius: 32px;
+      border-radius: 30px;
       overflow: hidden;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.56);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.38);
       box-shadow: var(--card-shadow);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       transform-origin: 50% 85%;
       will-change: transform, opacity;
       touch-action: none;
@@ -271,21 +274,21 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      border-radius: 31px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 18%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      border-radius: 29px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 16%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
     }
 
     .photo-card.depth-1 {
       transform: translate3d(0, 12px, 0) scale(0.95);
-      opacity: 0.82;
+      opacity: 0.80;
       pointer-events: none;
       transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
     }
 
     .photo-card.depth-2 {
       transform: translate3d(0, 22px, 0) scale(0.90);
-      opacity: 0.52;
+      opacity: 0.50;
       pointer-events: none;
       transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
     }
@@ -328,17 +331,17 @@
       position: absolute;
       top: 22px;
       z-index: 4;
-      width: 48px;
-      height: 48px;
+      padding: 7px 16px;
       border-radius: 9999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
       color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.5);
       opacity: 0;
       transform: scale(0.84);
       pointer-events: none;
@@ -347,19 +350,19 @@
 
     .stamp.keep {
       right: 18px;
-      background: rgba(16, 185, 129, 0.65);
+      background: rgba(16, 185, 129, 0.38);
     }
 
     .stamp.delete {
       left: 18px;
-      background: rgba(244, 63, 94, 0.68);
+      background: rgba(244, 63, 94, 0.42);
     }
 
     /* ---- Empty Deck Placeholder ---- */
     .empty-card {
       width: 100%;
       height: 100%;
-      border-radius: 32px;
+      border-radius: 30px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -370,29 +373,30 @@
     }
 
     .empty-icon {
-      width: 58px;
-      height: 58px;
+      width: 56px;
+      height: 56px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.14);
-      border: 0.75px solid rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.34);
     }
 
     .empty-btn {
       min-height: 46px;
-      padding: 0 22px;
+      padding: 0 24px;
       border-radius: 9999px;
       color: #FFFFFF;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 800;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
       cursor: pointer;
       touch-action: manipulation;
     }
 
-    /* ---- Bottom Controls (Only 2 main buttons: ✓ and 🗑 + subtle mini Undo after 1st swipe) ---- */
+    /* ---- Bottom Water-Droplet Controls (Keep, subtle Undo, Delete) ---- */
     .controls {
       position: relative;
       display: grid;
@@ -404,12 +408,18 @@
     }
 
     .ctrl-btn {
-      min-height: 58px;
+      min-height: 56px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 8px;
       color: #FFFFFF;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.38);
       cursor: pointer;
       touch-action: manipulation;
       transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
@@ -417,13 +427,13 @@
     }
 
     .ctrl-btn.keep {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: rgba(167, 243, 208, 0.52);
+      background: rgba(16, 185, 129, 0.11);
+      border-color: rgba(167, 243, 208, 0.36);
     }
 
     .ctrl-btn.delete {
-      background: rgba(244, 63, 94, 0.15);
-      border-color: rgba(254, 205, 211, 0.52);
+      background: rgba(244, 63, 94, 0.11);
+      border-color: rgba(254, 205, 211, 0.36);
     }
 
     .ctrl-btn:disabled {
@@ -438,11 +448,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: rgba(255, 255, 255, 0.85);
-      background: rgba(255, 255, 255, 0.08);
-      border: 0.75px solid rgba(255, 255, 255, 0.32);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      color: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(10px) saturate(135%);
+      -webkit-backdrop-filter: blur(10px) saturate(135%);
       cursor: pointer;
       touch-action: manipulation;
       opacity: 0;
@@ -467,18 +478,20 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background: rgba(6, 22, 16, 0.36);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(6, 18, 14, 0.34);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
     .drop-veil.is-open { display: flex; }
 
     .drop-box {
-      padding: 24px 30px;
+      padding: 24px 32px;
       border-radius: 26px;
+      font-family: var(--font-display);
       font-size: 15px;
-      font-weight: 800;
+      font-weight: 600;
+      letter-spacing: 0.08em;
       color: #FFFFFF;
     }
 
@@ -495,9 +508,9 @@
         max(16px, env(safe-area-inset-right))
         max(18px, env(safe-area-inset-bottom))
         max(16px, env(safe-area-inset-left));
-      background: rgba(6, 18, 14, 0.88);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+      background: rgba(6, 16, 12, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
     }
 
     .preview-veil.is-open { display: flex; }
@@ -523,7 +536,7 @@
       object-fit: contain;
     }
 
-    /* ---- Compact Batch Cleanup Sheet ---- */
+    /* ---- Water-Droplet Glass Sheets ---- */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -531,7 +544,7 @@
       display: none;
       align-items: flex-end;
       justify-content: center;
-      background: rgba(6, 18, 14, 0.42);
+      background: rgba(6, 16, 12, 0.42);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       padding:
@@ -546,18 +559,18 @@
     .sheet-card {
       width: 100%;
       max-width: 420px;
-      max-height: 76dvh;
+      max-height: 78dvh;
       border-radius: 28px;
-      background: rgba(14, 34, 28, 0.72);
-      border: 0.75px solid rgba(255, 255, 255, 0.36);
-      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.38);
-      backdrop-filter: blur(26px) saturate(155%);
-      -webkit-backdrop-filter: blur(26px) saturate(155%);
+      background: rgba(14, 32, 26, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
       color: #FFFFFF;
       padding: 18px 16px 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       animation: sheetUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
@@ -579,8 +592,8 @@
       border-radius: 14px;
       overflow: hidden;
       flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.5);
-      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.10);
       padding: 0;
       cursor: pointer;
     }
@@ -601,8 +614,8 @@
       border-radius: 9999px;
       background: rgba(0, 0, 0, 0.62);
       color: #FFFFFF;
-      font-size: 11px;
-      font-weight: 800;
+      font-size: 12px;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -611,62 +624,67 @@
 
     .sheet-btn {
       width: 100%;
-      min-height: 50px;
+      min-height: 48px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 800;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
       color: #FFFFFF;
       text-decoration: none;
       cursor: pointer;
       touch-action: manipulation;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
       transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
     }
 
     .sheet-btn.step1 {
-      background: rgba(56, 189, 248, 0.28);
-      border: 0.75px solid rgba(186, 230, 253, 0.58);
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid rgba(186, 230, 253, 0.46);
     }
 
     .sheet-btn.primary {
-      background: rgba(244, 63, 94, 0.42);
-      border: 0.75px solid rgba(254, 205, 211, 0.65);
+      background: rgba(244, 63, 94, 0.32);
+      border: 1px solid rgba(254, 205, 211, 0.52);
     }
 
     .sheet-btn.step1:disabled,
     .sheet-btn.primary:disabled {
-      opacity: 0.38;
+      opacity: 0.36;
       pointer-events: none;
     }
 
     .sheet-btn.secondary {
-      background: rgba(255, 255, 255, 0.12);
-      border: 0.75px solid rgba(255, 255, 255, 0.34);
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.28);
     }
 
-    /* ---- Subtle Bottom Credit ---- */
+    /* ---- Micro Editorial Footer Credit ---- */
     .footer-credit {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      font-size: 10px;
+      font-family: var(--font-serif);
+      font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.02em;
-      color: rgba(255, 255, 255, 0.54);
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      font-style: italic;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.62);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.38);
       line-height: 1;
       margin: -4px 0 0;
       flex-shrink: 0;
     }
 
     .footer-credit a {
-      color: rgba(255, 255, 255, 0.66);
+      color: rgba(255, 255, 255, 0.72);
       text-decoration: none;
+      font-style: normal;
     }
 
     .footer-credit a:active {
@@ -683,8 +701,10 @@
 
     .help-title {
       margin: 0;
-      font-size: 16px;
-      font-weight: 800;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
       color: #FFFFFF;
     }
 
@@ -704,44 +724,45 @@
       gap: 10px;
       padding: 11px 12px;
       border-radius: 18px;
-      background: rgba(255, 255, 255, 0.09);
-      border: 0.75px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
     .help-num {
       width: 24px;
       height: 24px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 0.75px solid rgba(255, 255, 255, 0.42);
-      font-size: 11.5px;
-      font-weight: 800;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .help-step h4 {
       margin: 0 0 3px;
-      font-size: 13.5px;
-      font-weight: 800;
+      font-size: 16px;
+      font-weight: 700;
       color: #FFFFFF;
     }
 
     .help-step p {
       margin: 0;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 500;
-      line-height: 1.48;
-      color: rgba(255, 255, 255, 0.84);
+      line-height: 1.42;
+      color: rgba(255, 255, 255, 0.86);
     }
 
     .help-step code {
-      font-family: inherit;
+      font-family: var(--font-serif);
       font-weight: 700;
-      padding: 1px 6px;
+      padding: 0 5px;
       border-radius: 6px;
       background: rgba(255, 255, 255, 0.16);
       color: #FFFFFF;
@@ -753,20 +774,24 @@
       left: 50%;
       bottom: max(90px, calc(env(safe-area-inset-bottom) + 80px));
       z-index: 70;
-      padding: 8px 16px;
+      padding: 8px 18px;
       border-radius: 9999px;
-      background: rgba(10, 26, 20, 0.80);
-      border: 0.75px solid rgba(255, 255, 255, 0.32);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: rgba(10, 26, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       color: #FFFFFF;
-      font-size: 12.5px;
-      font-weight: 700;
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      font-weight: 600;
       opacity: 0;
       pointer-events: none;
       transform: translate3d(-50%, 10px, 0);
       transition: transform 180ms ease, opacity 180ms ease;
       white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .toast.is-show {
@@ -788,7 +813,7 @@
           max(12px, env(safe-area-inset-bottom))
           max(12px, env(safe-area-inset-left));
       }
-      .ctrl-btn { min-height: 54px; }
+      .ctrl-btn { min-height: 52px; font-size: 17px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -797,6 +822,7 @@
       .progress-badge,
       .ctrl-btn,
       .undo-mini,
+      .help-mini,
       .sheet-card,
       .sheet-btn,
       .toast {
@@ -810,18 +836,18 @@
   <input id="photo-input" type="file" accept="image/*" multiple hidden />
 
   <main class="app">
-    <!-- Top Bar: Logo (+ subtle ?), +, Progress Badge -->
+    <!-- Top Bar: Brand (+ ?), +, Compact Counter -->
     <header class="topbar">
       <div class="brand">
         <img src="/icon-192.png?v=3" alt="Cleanmyphone" class="brand-icon" />
         <span class="brand-title">Cleanmyphone</span>
-        <button id="btn-help" type="button" class="help-mini glass" aria-label="Hướng dẫn iOS" title="Hướng dẫn">?</button>
+        <button id="btn-help" type="button" class="help-mini glass" aria-label="iOS Setup Guide" title="Guide">?</button>
       </div>
       <div class="top-right">
-        <button id="btn-add" type="button" class="icon-add glass" aria-label="Thêm ảnh">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <button id="btn-add" type="button" class="icon-add glass" aria-label="Add photos">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         </button>
-        <button id="btn-progress-badge" type="button" class="progress-badge glass" aria-label="Xem danh sách dọn lô">
+        <button id="btn-progress-badge" type="button" class="progress-badge glass" aria-label="Review To Delete">
           <span id="del-dot" class="del-dot" aria-hidden="true"></span>
           <span id="cnt-progress">1/6</span>
         </button>
@@ -829,27 +855,29 @@
     </header>
 
     <!-- Large Clean Photo Card Stage -->
-    <section class="deck-stage" aria-label="Thẻ ảnh">
+    <section class="deck-stage" aria-label="Photo Deck">
       <div id="deck-stack" class="deck-stack"></div>
     </section>
 
-    <!-- Bottom Controls: Strictly 2 main buttons (✓ Keep, 🗑 Delete) + tiny subtle Undo after 1st swipe -->
+    <!-- Bottom Controls: Keep, tiny Undo after 1st swipe, Delete -->
     <footer class="controls">
-      <button id="btn-keep" type="button" class="ctrl-btn glass keep" aria-label="Giữ lại">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <button id="btn-keep" type="button" class="ctrl-btn glass keep" aria-label="Keep">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        <span>Keep</span>
       </button>
 
-      <button id="btn-undo" type="button" class="undo-mini" aria-label="Hoàn tác">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      <button id="btn-undo" type="button" class="undo-mini" aria-label="Undo" title="Undo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
       </button>
 
-      <button id="btn-delete" type="button" class="ctrl-btn glass delete" aria-label="Đánh dấu xóa">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      <button id="btn-delete" type="button" class="ctrl-btn glass delete" aria-label="Delete">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span>Delete</span>
       </button>
     </footer>
 
     <p class="footer-credit">
-      <span>Create by Lam Vu</span>
+      <span>Created by Lam Vu</span>
       <span aria-hidden="true">·</span>
       <a href="https://www.tiktok.com/@huongnoichoisociall" target="_blank" rel="noopener noreferrer">TikTok</a>
       <span aria-hidden="true">·</span>
@@ -859,70 +887,72 @@
 
   <!-- Drag & Drop Overlay -->
   <div id="drop-veil" class="drop-veil" aria-hidden="true">
-    <div class="drop-box glass">+ Thả ảnh vào đây</div>
+    <div class="drop-box glass">Drop Photos</div>
   </div>
 
   <!-- Full-Screen Preview Lightbox -->
-  <div id="preview-veil" class="preview-veil" role="dialog" aria-modal="true" aria-label="Xem ảnh">
+  <div id="preview-veil" class="preview-veil" role="dialog" aria-modal="true" aria-label="Preview">
     <div class="preview-top">
-      <button id="btn-close-preview" type="button" class="icon-add glass" aria-label="Đóng">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      <button id="btn-close-preview" type="button" class="icon-add glass" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
     <div id="preview-img-wrap" class="preview-img-wrap">
       <img id="preview-img" class="preview-img" alt="" />
     </div>
     <div class="controls" style="grid-template-columns:1fr 1fr;">
-      <button id="btn-preview-keep" type="button" class="ctrl-btn glass keep" aria-label="Giữ lại">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <button id="btn-preview-keep" type="button" class="ctrl-btn glass keep" aria-label="Keep">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        <span>Keep</span>
       </button>
-      <button id="btn-preview-del" type="button" class="ctrl-btn glass delete" aria-label="Đánh dấu xóa">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      <button id="btn-preview-del" type="button" class="ctrl-btn glass delete" aria-label="Delete">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span>Delete</span>
       </button>
     </div>
   </div>
 
   <!-- Compact Batch Cleanup Sheet (Exact 2-step order: 1. Add to To Delete -> 2. SwipeClean Delete) -->
-  <div id="batch-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Dọn lô ảnh">
+  <div id="batch-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Export To Delete">
     <div class="sheet-card">
       <div id="sheet-thumbs" class="sheet-thumbs"></div>
-      <button id="btn-batch-collect" type="button" class="sheet-btn step1">1. Gom 0 ảnh vào "To Delete"</button>
-      <button id="btn-batch-delete" type="button" class="sheet-btn primary">2. Chạy SwipeClean Delete</button>
-      <button id="btn-batch-done" type="button" class="sheet-btn secondary">Xong / Quẹt tiếp</button>
+      <button id="btn-batch-collect" type="button" class="sheet-btn step1">1. Add 0 to "To Delete"</button>
+      <button id="btn-batch-delete" type="button" class="sheet-btn primary">2. Run SwipeClean Delete</button>
+      <button id="btn-batch-done" type="button" class="sheet-btn secondary">Done / Keep Swiping</button>
     </div>
   </div>
 
-  <!-- Glass iOS Setup Guide Sheet (Clear mandatory order: a -> b) -->
-  <div id="help-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Hướng dẫn Cleanmyphone trên iOS">
+  <!-- Water-Droplet Glass iOS Setup Guide Sheet -->
+  <div id="help-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="iOS Setup Guide">
     <div class="sheet-card">
       <div class="help-head">
-        <h2 class="help-title">Hướng dẫn Cleanmyphone</h2>
-        <button id="btn-close-help" type="button" class="help-mini glass" aria-label="Đóng hướng dẫn">×</button>
+        <h2 class="help-title">iOS Setup Guide</h2>
+        <button id="btn-close-help" type="button" class="help-mini glass" aria-label="Close guide">×</button>
       </div>
       <div class="help-steps">
         <div class="help-step">
-          <span class="help-num">a</span>
+          <span class="help-num">1</span>
           <div>
-            <h4>Chạy <code>Add to To Delete</code> trước</h4>
-            <p>Gom các ảnh muốn bỏ vào album <code>To Delete</code> trong app <strong>Ảnh</strong> (tạo phím tắt 2 bước: <strong>Nhận đầu vào Hình ảnh từ Bảng chia sẻ</strong> → <strong>Lưu vào</strong> <code>To Delete</code>, bật <strong>Trong Bảng chia sẻ</strong>).</p>
+            <h4>Run <code>Add to To Delete</code> first</h4>
+            <p>Create an album named <code>To Delete</code> in Apple Photos. Build a 2-step Shortcut: <strong>Receive Images from Share Sheet</strong> → <strong>Save Shortcut Input to</strong> <code>To Delete</code>, and enable <strong>Show in Share Sheet</strong>.</p>
           </div>
         </div>
         <div class="help-step">
-          <span class="help-num">b</span>
+          <span class="help-num">2</span>
           <div>
-            <h4>Sau đó chạy <code>SwipeClean Delete</code></h4>
-            <p>Đẩy toàn bộ ảnh trong album <code>To Delete</code> sang <strong>Đã xóa gần đây</strong> (giữ an toàn 30 ngày). Tạo phím tắt 2 bước: <strong>Tìm tất cả Ảnh</strong> (lọc Album <code>To Delete</code>) → <strong>Xóa Ảnh</strong>.</p>
+            <h4>Then run <code>SwipeClean Delete</code></h4>
+            <p>Build a 2-step Shortcut: <strong>Find All Photos</strong> (Album is <code>To Delete</code>) → <strong>Delete Photos</strong>. Everything moves safely to <strong>Recently Deleted</strong> for 30 days.</p>
           </div>
         </div>
         <div class="help-step">
           <span class="help-num">★</span>
           <div>
-            <h4>Thứ tự chuẩn trên Cleanmyphone</h4>
-            <p>Tạo sẵn album <code>To Delete</code> → quẹt trái (giữ) / quẹt phải (bỏ) → bấm bước <strong>1. Gom vào "To Delete"</strong> trước, rồi bấm bước <strong>2. Chạy SwipeClean Delete</strong> để dọn sạch.</p>
+            <h4>Workflow</h4>
+            <p>Swipe left to <strong>Keep</strong> or right to <strong>Delete</strong> → tap the counter badge → run <strong>1. Add to "To Delete"</strong> first, then <strong>2. Run SwipeClean Delete</strong>.</p>
           </div>
         </div>
       </div>
-      <button id="btn-help-ok" type="button" class="sheet-btn secondary">Đã hiểu</button>
+      <button id="btn-help-ok" type="button" class="sheet-btn secondary">Got It</button>
     </div>
   </div>
 
@@ -968,6 +998,8 @@
       let toastTimer = null;
       const decodedSrcs = new Set();
 
+      const $ = id => document.getElementById(id);
+
       function preloadUpcoming(list) {
         (list || []).slice(0, 4).forEach(p => {
           if (!p || !p.src || decodedSrcs.has(p.src)) return;
@@ -981,15 +1013,13 @@
         });
       }
 
-      const $ = id => document.getElementById(id);
-
       function showToast(msg) {
         const el = $('toast');
         if (!el) return;
         el.textContent = msg;
         el.classList.add('is-show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('is-show'), 1800);
+        toastTimer = setTimeout(() => el.classList.remove('is-show'), 1900);
       }
 
       function saveDecisions() {
@@ -1045,10 +1075,10 @@
           stack.innerHTML = `
             <div class="empty-card glass">
               <div class="empty-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
               </div>
               <button type="button" class="empty-btn glass" data-inline-action="${delCount > 0 ? 'sheet' : 'add'}">
-                ${delCount > 0 ? `Xóa ${delCount} ảnh` : '+ Thêm ảnh'}
+                ${delCount > 0 ? `Export ${delCount} to Delete` : '+ Add Photos'}
               </button>
             </div>
           `;
@@ -1066,12 +1096,8 @@
           card.dataset.id = photo.id;
           card.innerHTML = `
             <img class="photo-img" src="${photo.src}" alt="" draggable="false" />
-            <div class="stamp keep" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-            </div>
-            <div class="stamp delete" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-            </div>
+            <div class="stamp keep" aria-hidden="true">KEEP</div>
+            <div class="stamp delete" aria-hidden="true">DELETE</div>
           `;
 
           if (depth === 0) attachDrag(card, photo);
@@ -1102,11 +1128,11 @@
           const ratio = Math.min(1, Math.abs(dx) / SWIPE_THRESHOLD);
           if (dx > 14) {
             delStamp.style.opacity = String(ratio);
-            delStamp.style.transform = `scale(${0.84 + ratio * 0.2})`;
+            delStamp.style.transform = `scale(${0.84 + ratio * 0.18})`;
             keepStamp.style.opacity = '0';
           } else if (dx < -14) {
             keepStamp.style.opacity = String(ratio);
-            keepStamp.style.transform = `scale(${0.84 + ratio * 0.2})`;
+            keepStamp.style.transform = `scale(${0.84 + ratio * 0.18})`;
             delStamp.style.opacity = '0';
           } else {
             keepStamp.style.opacity = '0';
@@ -1159,7 +1185,6 @@
             return;
           }
 
-          // Snap / fling threshold by distance (>110px) OR velocity (>0.55 px/ms with >36px travel)
           const flingRight = vx > 0.55 && dx > 36;
           const flingLeft = vx < -0.55 && dx < -36;
 
@@ -1245,7 +1270,7 @@
         const fresh = added.filter(p => !existingIds.has(p.id));
         photos = [...fresh, ...photos];
         renderDeck();
-        showToast(`+${fresh.length} ảnh`);
+        showToast(`+${fresh.length} photo${fresh.length === 1 ? '' : 's'}`);
       }
 
       /* ---- Full-Screen Preview ---- */
@@ -1270,10 +1295,10 @@
         const delBtn = $('btn-batch-delete');
 
         if (collectBtn) {
-          collectBtn.textContent = `1. Gom ${delList.length} ảnh vào "To Delete"`;
+          collectBtn.textContent = `1. Add ${delList.length} to "To Delete"`;
           collectBtn.disabled = delList.length === 0;
         }
-        delBtn.textContent = `2. Chạy SwipeClean Delete`;
+        delBtn.textContent = '2. Run SwipeClean Delete';
         delBtn.disabled = delList.length === 0;
 
         if (!delList.length) {
@@ -1290,7 +1315,7 @@
           btn.type = 'button';
           btn.className = 'thumb-item';
           btn.title = item.name;
-          btn.setAttribute('aria-label', `Giữ lại ${item.name}`);
+          btn.setAttribute('aria-label', `Keep ${item.name}`);
           const src = photoMap.get(item.id)?.src || '/icon-192.png?v=3';
           btn.innerHTML = `<img src="${src}" alt="" /><span class="thumb-x">×</span>`;
           btn.addEventListener('click', () => {
@@ -1339,7 +1364,7 @@
         if (!delList.length) return;
         const namesText = delList.map(d => d.name).join('\n');
         await copyText(namesText);
-        showToast(`Đã chép ${delList.length} tên ảnh — chạy "Add to To Delete" trước nhé!`);
+        showToast(`Copied ${delList.length} — run "Add to To Delete" first`);
 
         if (navigator.share) {
           try {
@@ -1363,7 +1388,7 @@
           return;
         }
 
-        showToast(`Đã chép ${delList.length} ảnh`);
+        showToast(`Copied ${delList.length} filenames`);
         const blob = new Blob([namesText], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
