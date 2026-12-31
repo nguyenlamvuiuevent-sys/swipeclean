@@ -1,6 +1,6 @@
 {
-  "name": "SwipeClean",
-  "short_name": "SwipeClean",
+  "name": "Cleanmyphone",
+  "short_name": "Cleanmyphone",
   "description": "Swipe to organize your photos cleanly on iPhone and web.",
   "start_url": "/",
   "scope": "/",

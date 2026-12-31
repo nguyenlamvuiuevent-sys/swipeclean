@@ -6,9 +6,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="SwipeClean" />
+  <meta name="apple-mobile-web-app-title" content="Cleanmyphone" />
   <meta name="theme-color" content="#14331C" />
-  <title>SwipeClean</title>
+  <title>Cleanmyphone</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/png" href="/favicon.png?v=2" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
@@ -795,8 +795,8 @@
     <!-- Top Bar: Logo (+ subtle ?), +, Progress Badge -->
     <header class="topbar">
       <div class="brand">
-        <img src="/icon-192.png?v=2" alt="SwipeClean" class="brand-icon" />
-        <span class="brand-title">SwipeClean</span>
+        <img src="/icon-192.png?v=2" alt="Cleanmyphone" class="brand-icon" />
+        <span class="brand-title">Cleanmyphone</span>
         <button id="btn-help" type="button" class="help-mini glass" aria-label="Hướng dẫn iOS" title="Hướng dẫn">?</button>
       </div>
       <div class="top-right">
@@ -868,10 +868,10 @@
   </div>
 
   <!-- Glass iOS Setup Guide Sheet (Triggered by subtle ? button) -->
-  <div id="help-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Hướng dẫn SwipeClean trên iOS">
+  <div id="help-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Hướng dẫn Cleanmyphone trên iOS">
     <div class="sheet-card">
       <div class="help-head">
-        <h2 class="help-title">Hướng dẫn dọn ảnh iOS</h2>
+        <h2 class="help-title">Hướng dẫn Cleanmyphone</h2>
         <button id="btn-close-help" type="button" class="help-mini glass" aria-label="Đóng hướng dẫn">×</button>
       </div>
       <div class="help-steps">
@@ -900,7 +900,7 @@
           <span class="help-num">4</span>
           <div>
             <h4>Quẹt, gom &amp; đẩy sang Đã xóa gần đây</h4>
-            <p>Quẹt trái để giữ, quẹt phải để bỏ trên <strong>SwipeClean</strong> → gom ảnh cần xóa vào album <code>To Delete</code> → bấm <strong>Xóa ảnh</strong> hoặc chạy <code>SwipeClean Delete</code> để đẩy vào <strong>Đã xóa gần đây</strong> (giữ an toàn 30 ngày).</p>
+            <p>Quẹt trái để giữ, quẹt phải để bỏ trên <strong>Cleanmyphone</strong> → gom ảnh cần xóa vào album <code>To Delete</code> → bấm <strong>Xóa ảnh</strong> hoặc chạy <code>SwipeClean Delete</code> để đẩy vào <strong>Đã xóa gần đây</strong> (giữ an toàn 30 ngày).</p>
           </div>
         </div>
       </div>
@@ -1285,7 +1285,7 @@
         // Desktop / non-iOS fallback: Web Share or JSON export
         if (navigator.share) {
           try {
-            await navigator.share({ title: 'SwipeClean', text: namesText });
+            await navigator.share({ title: 'Cleanmyphone', text: namesText });
             return;
           } catch (_) {}
         }
@@ -1293,7 +1293,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'swipeclean_to_delete.txt';
+        a.download = 'cleanmyphone_to_delete.txt';
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1200);
       }
