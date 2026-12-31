@@ -257,12 +257,17 @@
       justify-content: center;
       padding: 2px 0 6px;
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .deck-stack {
       position: relative;
       width: 100%;
       height: 100%;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .photo-card {
@@ -270,14 +275,15 @@
       inset: 0;
       border-radius: 30px;
       overflow: hidden;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.12);
+      border: 0.75px solid rgba(255, 255, 255, 0.56);
       box-shadow: var(--card-shadow);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
       transform-origin: 50% 85%;
       will-change: transform, opacity;
+      contain: layout style paint;
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .photo-card::after {
@@ -291,23 +297,27 @@
     }
 
     .photo-card.depth-1 {
-      transform: translate3d(0, 12px, 0) scale(0.95);
-      opacity: 0.80;
+      transform: translate3d(0, 12px, 0) scale3d(0.95, 0.95, 1);
+      opacity: 0.82;
       pointer-events: none;
-      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+      transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
     }
 
     .photo-card.depth-2 {
-      transform: translate3d(0, 22px, 0) scale(0.90);
-      opacity: 0.50;
+      transform: translate3d(0, 22px, 0) scale3d(0.90, 0.90, 1);
+      opacity: 0.52;
       pointer-events: none;
-      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+      transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
+    }
+
+    .photo-card.is-syncing-depth {
+      transition: none !important;
     }
 
     .photo-card.is-top {
       z-index: 5;
       cursor: grab;
-      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+      transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
     }
 
     .photo-card.is-top.is-dragging {
@@ -316,17 +326,34 @@
     }
 
     .photo-card.fly-right {
-      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease;
-      transform: translate3d(135%, 22px, 0) rotate(17deg) !important;
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease;
+      transform: translate3d(138%, 18px, 0) rotate(16deg) !important;
       opacity: 0 !important;
       pointer-events: none;
     }
 
     .photo-card.fly-left {
-      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease;
-      transform: translate3d(-135%, 22px, 0) rotate(-17deg) !important;
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease;
+      transform: translate3d(-138%, 18px, 0) rotate(-16deg) !important;
       opacity: 0 !important;
       pointer-events: none;
+    }
+
+    .card-tint {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .card-tint.keep {
+      background: radial-gradient(120% 90% at 88% 18%, rgba(125, 211, 252, 0.34) 0%, rgba(186, 230, 253, 0.14) 52%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    .card-tint.delete {
+      background: radial-gradient(120% 90% at 12% 18%, rgba(244, 63, 94, 0.32) 0%, rgba(251, 113, 133, 0.12) 52%, rgba(255, 255, 255, 0) 100%);
     }
 
     .photo-img {
@@ -475,14 +502,14 @@
       cursor: pointer;
       touch-action: manipulation;
       opacity: 0;
-      transform: scale(0.8);
+      transform: scale(0.9);
       pointer-events: none;
-      transition: opacity 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform, opacity;
+      transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
 
     .undo-mini.is-visible {
-      opacity: 0.76;
+      opacity: 0.78;
       transform: scale(1);
       pointer-events: auto;
     }
@@ -1055,7 +1082,8 @@
       const STORAGE_KEY = 'swipeclean_session_v1';
       const STEP_STORAGE_KEY = 'cleanmyphone_delete_step_v1';
       const SHORTCUT_URL = 'shortcuts://run-shortcut?name=SwipeClean%20Delete';
-      const SWIPE_THRESHOLD = 110;
+      const COMMIT_LOCK_MS = 140;
+      const MAX_UNDO_HISTORY = 20;
 
       function makeDemoSvg(c1, c2, accent) {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
@@ -1095,7 +1123,7 @@
       const $ = id => document.getElementById(id);
 
       function preloadUpcoming(list) {
-        (list || []).slice(0, 4).forEach(p => {
+        (list || []).slice(0, 3).forEach(p => {
           if (!p || !p.src || decodedSrcs.has(p.src)) return;
           decodedSrcs.add(p.src);
           const img = new Image();
@@ -1103,6 +1131,24 @@
           img.src = p.src;
           if (typeof img.decode === 'function') {
             img.decode().catch(() => {});
+          }
+        });
+      }
+
+      // Memory hygiene: revoke object URLs only once committed as 'keep' and no longer in Undo history
+      function pruneRevocableObjectUrls() {
+        if (historyStack.length <= MAX_UNDO_HISTORY) return;
+        const evictedIds = historyStack.splice(0, historyStack.length - MAX_UNDO_HISTORY);
+        const undoSet = new Set(historyStack);
+        const photoMap = new Map(photos.map(p => [p.id, p]));
+        evictedIds.forEach(id => {
+          if (undoSet.has(id)) return;
+          const dec = decisions[id];
+          const p = photoMap.get(id);
+          if (dec && dec.decision === 'keep' && p && !p.isDemo && p.src && p.src.startsWith('blob:')) {
+            try { URL.revokeObjectURL(p.src); } catch (_) {}
+            decodedSrcs.delete(p.src);
+            p.src = '';
           }
         });
       }
@@ -1190,6 +1236,8 @@
           card.dataset.id = photo.id;
           card.innerHTML = `
             <img class="photo-img" src="${photo.src}" alt="" draggable="false" />
+            <div class="card-tint keep" aria-hidden="true"></div>
+            <div class="card-tint delete" aria-hidden="true"></div>
             <div class="stamp keep" aria-hidden="true">KEEP</div>
             <div class="stamp delete" aria-hidden="true">DELETE</div>
           `;
@@ -1207,30 +1255,69 @@
         let lastX = 0;
         let lastTime = 0;
         let vx = 0;
+        let cardWidth = 350;
         let dragging = false;
         let pointerId = null;
         let rafId = 0;
+        let cardD1 = null;
+        let cardD2 = null;
         const keepStamp = card.querySelector('.stamp.keep');
         const delStamp = card.querySelector('.stamp.delete');
+        const keepTint = card.querySelector('.card-tint.keep');
+        const delTint = card.querySelector('.card-tint.delete');
+
+        const resetBehindCards = () => {
+          if (cardD1) {
+            cardD1.classList.remove('is-syncing-depth');
+            cardD1.style.transform = '';
+            cardD1.style.opacity = '';
+          }
+          if (cardD2) {
+            cardD2.classList.remove('is-syncing-depth');
+            cardD2.style.transform = '';
+            cardD2.style.opacity = '';
+          }
+        };
 
         const renderFrame = () => {
           rafId = 0;
           if (!dragging) return;
-          const rot = Math.max(-16, Math.min(16, dx * 0.055));
-          card.style.transform = `translate3d(${dx}px, ${dy * 0.22}px, 0) rotate(${rot}deg)`;
+          const threshold = Math.max(96, cardWidth * 0.35);
+          const rot = Math.max(-15, Math.min(15, dx * 0.05));
+          card.style.transform = `translate3d(${dx}px, ${dy * 0.20}px, 0) rotate(${rot}deg)`;
 
-          const ratio = Math.min(1, Math.abs(dx) / SWIPE_THRESHOLD);
-          if (dx > 14) {
+          const ratio = Math.min(1, Math.abs(dx) / threshold);
+          if (dx > 12) {
             delStamp.style.opacity = String(ratio);
-            delStamp.style.transform = `scale(${0.84 + ratio * 0.18})`;
+            delStamp.style.transform = `scale(${0.86 + ratio * 0.16})`;
+            delTint.style.opacity = String(ratio * 0.9);
             keepStamp.style.opacity = '0';
-          } else if (dx < -14) {
+            keepTint.style.opacity = '0';
+          } else if (dx < -12) {
             keepStamp.style.opacity = String(ratio);
-            keepStamp.style.transform = `scale(${0.84 + ratio * 0.18})`;
+            keepStamp.style.transform = `scale(${0.86 + ratio * 0.16})`;
+            keepTint.style.opacity = String(ratio * 0.9);
             delStamp.style.opacity = '0';
+            delTint.style.opacity = '0';
           } else {
             keepStamp.style.opacity = '0';
             delStamp.style.opacity = '0';
+            keepTint.style.opacity = '0';
+            delTint.style.opacity = '0';
+          }
+
+          // Smooth GPU-only scale3d + translate3d interpolation for next 2 stacked cards
+          if (cardD1) {
+            const s1 = 0.95 + 0.05 * ratio;
+            const y1 = 12 * (1 - ratio);
+            cardD1.style.transform = `translate3d(0, ${y1.toFixed(1)}px, 0) scale3d(${s1.toFixed(4)}, ${s1.toFixed(4)}, 1)`;
+            cardD1.style.opacity = String((0.82 + 0.18 * ratio).toFixed(3));
+          }
+          if (cardD2) {
+            const s2 = 0.90 + 0.05 * ratio;
+            const y2 = 22 - 10 * ratio;
+            cardD2.style.transform = `translate3d(0, ${y2.toFixed(1)}px, 0) scale3d(${s2.toFixed(4)}, ${s2.toFixed(4)}, 1)`;
+            cardD2.style.opacity = String((0.52 + 0.30 * ratio).toFixed(3));
           }
         };
 
@@ -1238,6 +1325,12 @@
           if (isAnimatingSwipe) return;
           pointerId = e.pointerId;
           card.setPointerCapture(pointerId);
+          cardWidth = card.offsetWidth || 350;
+          const stackEl = card.parentElement;
+          cardD1 = stackEl ? stackEl.querySelector('.photo-card.depth-1') : null;
+          cardD2 = stackEl ? stackEl.querySelector('.photo-card.depth-2') : null;
+          if (cardD1) cardD1.classList.add('is-syncing-depth');
+          if (cardD2) cardD2.classList.add('is-syncing-depth');
           startX = e.clientX;
           startY = e.clientY;
           lastX = e.clientX;
@@ -1253,7 +1346,8 @@
           if (!dragging || e.pointerId !== pointerId) return;
           const now = performance.now();
           const dt = Math.max(1, now - lastTime);
-          vx = (e.clientX - lastX) / dt;
+          const instantVx = (e.clientX - lastX) / dt;
+          vx = vx * 0.35 + instantVx * 0.65;
           lastX = e.clientX;
           lastTime = now;
           dx = e.clientX - startX;
@@ -1275,21 +1369,28 @@
             card.style.transform = '';
             keepStamp.style.opacity = '0';
             delStamp.style.opacity = '0';
+            keepTint.style.opacity = '0';
+            delTint.style.opacity = '0';
+            resetBehindCards();
             openPreview(photo);
             return;
           }
 
-          const flingRight = vx > 0.55 && dx > 36;
-          const flingLeft = vx < -0.55 && dx < -36;
+          const threshold = Math.max(96, cardWidth * 0.35);
+          const flingRight = vx > 0.48 && dx > 28;
+          const flingLeft = vx < -0.48 && dx < -28;
 
-          if (dx > SWIPE_THRESHOLD || flingRight) {
+          if (dx > threshold || flingRight) {
             commitSwipe('delete', card, photo);
-          } else if (dx < -SWIPE_THRESHOLD || flingLeft) {
+          } else if (dx < -threshold || flingLeft) {
             commitSwipe('keep', card, photo);
           } else {
             card.style.transform = '';
             keepStamp.style.opacity = '0';
             delStamp.style.opacity = '0';
+            keepTint.style.opacity = '0';
+            delTint.style.opacity = '0';
+            resetBehindCards();
           }
         };
 
@@ -1299,7 +1400,7 @@
 
       function commitSwipe(decision, cardEl = null, photoObj = null) {
         const now = performance.now();
-        if (isAnimatingSwipe || now - lastCommitAt < 240) return;
+        if (isAnimatingSwipe || now - lastCommitAt < COMMIT_LOCK_MS) return;
         const remaining = getRemainingPhotos();
         const photo = photoObj || remaining[0];
         if (!photo) return;
@@ -1317,6 +1418,7 @@
           isDemo: Boolean(photo.isDemo)
         };
         historyStack.push(photo.id);
+        pruneRevocableObjectUrls();
         saveDecisions();
 
         const finish = () => {
@@ -1329,12 +1431,14 @@
 
         if (card) {
           const stamp = card.querySelector(decision === 'delete' ? '.stamp.delete' : '.stamp.keep');
+          const tint = card.querySelector(decision === 'delete' ? '.card-tint.delete' : '.card-tint.keep');
           if (stamp) {
             stamp.style.opacity = '1';
             stamp.style.transform = 'scale(1.04)';
           }
+          if (tint) tint.style.opacity = '0.9';
           card.classList.add(decision === 'delete' ? 'fly-right' : 'fly-left');
-          setTimeout(finish, 260);
+          setTimeout(finish, 210);
         } else {
           finish();
         }
