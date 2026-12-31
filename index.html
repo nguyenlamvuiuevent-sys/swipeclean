@@ -1106,7 +1106,7 @@
           <span class="help-num">4</span>
           <div>
             <h4>In Cleanmyphone</h4>
-            <p>Swipe → tap <strong>1. Move to Recently Deleted</strong> (repeat per 25-photo batch if needed) → tap <strong>2. Delete Permanently</strong> to run <code>SwipeClean Delete</code>.</p>
+            <p>Swipe → tap <strong>1. Move to Recently Deleted</strong> (repeat per 10-photo batch if needed) → tap <strong>2. Delete Permanently</strong> to run <code>SwipeClean Delete</code>.</p>
           </div>
         </div>
       </div>
@@ -1123,7 +1123,7 @@
       const SHORTCUT_URL = 'shortcuts://run-shortcut?name=SwipeClean%20Delete';
       const COMMIT_LOCK_MS = 140;
       const MAX_UNDO_HISTORY = 20;
-      const BATCH_SIZE = 25;
+      const BATCH_SIZE = 10;
       const THUMB_MAX_EDGE = 900;
       const THUMB_QUALITY = 0.78;
       const PLACEHOLDER_THUMB = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
@@ -1796,7 +1796,8 @@
         } else if (meta.batchIndex === 0) {
           step1Btn.textContent = `1. Move to Recently Deleted (1/${meta.totalBatches})`;
         } else {
-          step1Btn.textContent = `1. Send Batch ${meta.batchIndex + 1}/${meta.totalBatches}`;
+          const n = meta.currentSlice.length;
+          step1Btn.textContent = `1. Send Batch ${meta.batchIndex + 1}/${meta.totalBatches} (${n} photo${n === 1 ? '' : 's'})`;
         }
         step1Btn.disabled = delList.length === 0;
 
