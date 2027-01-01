@@ -1097,7 +1097,7 @@
           <span class="help-num">4</span>
           <div>
             <h4>In Cleanmyphone</h4>
-            <p>Swipe → tap <strong>1. Move to Recently Deleted</strong> (repeat per 10-photo batch if needed) → tap <strong>2. Delete Permanently</strong> to run <code>SwipeClean Delete</code>.</p>
+            <p>Swipe → tap <strong>1. Move to Recently Deleted</strong> (repeat per 20-photo batch if needed) → tap <strong>2. Delete Permanently</strong> to run <code>SwipeClean Delete</code>.</p>
           </div>
         </div>
       </div>
@@ -1114,7 +1114,8 @@
       const SHORTCUT_URL = 'shortcuts://run-shortcut?name=SwipeClean%20Delete';
       const COMMIT_LOCK_MS = 140;
       const MAX_UNDO_HISTORY = 20;
-      const BATCH_SIZE = 10;
+      const BATCH_SIZE = 20;
+      const MAX_SHARE_BYTES = 45 * 1024 * 1024;
       const THUMB_MAX_EDGE = 900;
       const THUMB_QUALITY = 0.78;
       const PLACEHOLDER_THUMB = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
@@ -1934,12 +1935,20 @@
           .filter(f => f instanceof File);
         const namesText = chunk.map(d => d.name).join('\n');
 
+        const totalBytes = realFiles.reduce((sum, f) => sum + (f.size || 0), 0);
+        const withinShareLimit = totalBytes <= MAX_SHARE_BYTES;
+
         // Persist next batch index immediately in case iOS Safari reloads on return from Share Sheet
         persistBatchProgress(1, nextIdx);
 
         let shared = false;
+        let copiedFallback = false;
         try {
-          if (navigator.share) {
+          if (realFiles.length > 0 && !withinShareLimit) {
+            await copyText(namesText);
+            copiedFallback = true;
+            showToast('Batch over 45MB — copied filenames');
+          } else if (navigator.share) {
             if (realFiles.length > 0 && (!navigator.canShare || navigator.canShare({ files: realFiles }))) {
               await navigator.share({ files: realFiles });
               shared = true;
@@ -1954,7 +1963,7 @@
         } catch (_) {
           // Ignore AbortError or iOS Safari Share Sheet shortcut dismissal rejection
         } finally {
-          if (!shared) {
+          if (!shared && !copiedFallback) {
             copyText(namesText);
           }
           setBatchProgress(1, nextIdx);
